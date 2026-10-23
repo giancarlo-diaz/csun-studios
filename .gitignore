@@ -1,6 +1,13 @@
+# Python-generated files
 __pycache__/
 *.py[cod]
+
+# Local environment variables and secrets
 .env
+
+# Python virtual environments
 .venv/
 venv/
+
+# macOS system files
 .DS_Store
