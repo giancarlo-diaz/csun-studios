@@ -2,9 +2,12 @@ from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 
 from app.database import engine
+from app.routes.projects import router as projects_router
 
 
 app = FastAPI(title="CSUN Studios API")
+
+app.include_router(projects_router)
 
 
 @app.get("/")
