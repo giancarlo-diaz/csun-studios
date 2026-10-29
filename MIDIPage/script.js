@@ -15,6 +15,22 @@ const clearButton = document.getElementById("clearButton");
 
 // The rows are ordered from highest pitch to lowest pitch.
 const notes = [
+    
+    /*
+    { name: "C5", semitones: 24},
+    { name: "B4", semitones: 23 },
+    { name: "A#4", semitones: 22 },
+    { name: "A4", semitones: 21 },
+    { name: "G#4", semitones: 20 },
+    { name: "G4", semitones: 19 },
+    { name: "F#4", semitones: 18 },
+    { name: "F4", semitones: 17 },
+    { name: "E4", semitones: 16 },
+    { name: "D#4", semitones: 15 },
+    { name: "D4", semitones: 14 },
+    { name: "C#4", semitones: 13 },
+    */
+
     { name: "C4", semitones: 12 },
     { name: "B3", semitones: 11 },
     { name: "A#3", semitones: 10 },
