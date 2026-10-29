@@ -1,0 +1,12 @@
+<!-- The hidden audio element -->
+<audio id="clickSound" src="pixelsound.mp3" preload="auto"></audio>
+
+<!-- The button that triggers it -->
+<button onclick="playSound()">Play Sound Effect</button>
+
+<script>
+  function playSound() {
+    var audio = document.getElementById("clickSound");
+    audio.play();
+  }
+</script>
