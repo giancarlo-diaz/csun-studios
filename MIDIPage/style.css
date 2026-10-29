@@ -8,13 +8,13 @@ body {
     display: flex;
     flex-direction: column;
     gap: 5px;
-    max-width: 1000px;
+    max-width: 2000px;
 }
 
 .note-row {
     display: grid;
     grid-template-columns: 50px repeat(16, minmax(0, 1fr));
-    gap: 5px;
+    gap: 0px;
 }
 
 .note-label {
@@ -25,7 +25,7 @@ body {
 }
 
 .cell {
-    height: 30px;
+    height: 20px;
     min-width: 0;
     padding: 0;
     border: 2px solid #cccccc;
@@ -34,7 +34,7 @@ body {
 }
 
 .cell:hover {
-    border-color: #c8102e;
+    border-color: #a00d25;
 }
 
 .cell.active {
