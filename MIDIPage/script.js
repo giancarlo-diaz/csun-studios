@@ -108,3 +108,4 @@ clearButton.addEventListener("click", function () {
 
     statusMessage.textContent = "All notes cleared.";
 });
+
