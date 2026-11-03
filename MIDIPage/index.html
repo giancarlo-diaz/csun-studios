@@ -1,35 +1,33 @@
-<!--<head>Sound Test: </head>
-<hr>
-<script src="script.js" defer></script>
-
-<audio id="sound1" src="Piano Note C Sound Effect.mp3" preload="auto"></audio>
-<audio id="sound2" src="Piano Note C Sound Effect.mp3" preload="auto"></audio>
-<audio id="sound3" src="Piano Note C Sound Effect.mp3" preload="auto"></audio>
-
-<button onclick="playSound('sound1', 1)">Normal</button>
-<button onclick="playSound('sound2', 0.75)">Lower</button>
-<button onclick="playSound('sound3', 0.5)">Lowest</button>
-!-->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <a href = "../Landing page/index.html" class = "back-button">
-      Back to main page
-    </a>
     <title>CSUN Studios - Piano Roll</title>
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
 <body>
-    <h1>CSUN Studios</h1>
-    <h2>Piano Roll</h2>
+    <main class="page-shell">
+        <a href="../Landing page/index.html" class="back-button">
+            Back to main page
+        </a>
 
-    <div id="pianoRoll"></div>
+        <header class="page-header">
+            <h1>CSUN Studios</h1>
+            <h2>Piano Roll</h2>
+        </header>
 
-    <p id="statusMessage">Click a cell to add a note.</p>
-    <button id="clearButton">Clear Notes</button>
+        <section class="piano-roll-panel" aria-label="Piano roll editor">
+            <div class="piano-roll-scroll">
+                <div id="pianoRoll" aria-label="One-bar note grid"></div>
+            </div>
+        </section>
+
+        <div class="grid-controls">
+            <p id="statusMessage" aria-live="polite">Click a cell to add a note.</p>
+            <button id="clearButton" type="button">Clear Notes</button>
+        </div>
+    </main>
 </body>
 </html>
