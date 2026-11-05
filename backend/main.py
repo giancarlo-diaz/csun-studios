@@ -3,11 +3,13 @@ from sqlalchemy import text
 
 from app.database import engine
 from app.routes.projects import router as projects_router
+from app.routes.auth import router as auth_router
 
 
 app = FastAPI(title="CSUN Studios API")
 
 app.include_router(projects_router)
+app.include_router(auth_router)
 
 
 @app.get("/")
