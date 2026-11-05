@@ -1,27 +1,29 @@
 const grid = document.getElementById("pianoRoll");
 const statusMessage = document.getElementById("statusMessage");
 const clearButton = document.getElementById("clearButton");
+const scrollViewport = document.querySelector(".piano-roll-scroll");
+const pianoRollPanel = document.querySelector(".piano-roll-panel");
 
 const STEPS_PER_BEAT = 4;
 const BEATS_PER_BAR = 4;
 const TOTAL_STEPS = STEPS_PER_BEAT * BEATS_PER_BAR;
-
-// The sample is C4, so the row labels run from C5 down to C4.
-const notes = [
-    { name: "C5", semitones: 12 },
-    { name: "B4", semitones: 11 },
-    { name: "A#4", semitones: 10 },
-    { name: "A4", semitones: 9 },
-    { name: "G#4", semitones: 8 },
-    { name: "G4", semitones: 7 },
-    { name: "F#4", semitones: 6 },
-    { name: "F4", semitones: 5 },
-    { name: "E4", semitones: 4 },
-    { name: "D#4", semitones: 3 },
-    { name: "D4", semitones: 2 },
-    { name: "C#4", semitones: 1 },
-    { name: "C4", semitones: 0 }
+const SAMPLE_MIDI_NOTE = 60;
+const LOWEST_MIDI_NOTE = 36;
+const HIGHEST_MIDI_NOTE = 96;
+const PITCH_CLASSES = [
+    "C", "C#", "D", "D#", "E", "F",
+    "F#", "G", "G#", "A", "A#", "B"
 ];
+
+// Generate every chromatic pitch from C7 down to C2.
+const notes = [];
+
+for (let midi = HIGHEST_MIDI_NOTE; midi >= LOWEST_MIDI_NOTE; midi--) {
+    notes.push({
+        name: getNoteName(midi),
+        semitones: midi - SAMPLE_MIDI_NOTE
+    });
+}
 
 for (const note of notes) {
     const isSharp = note.name.includes("#");
@@ -68,6 +70,12 @@ for (const note of notes) {
     grid.appendChild(row);
 }
 
+function getNoteName(midi) {
+    const pitchClass = PITCH_CLASSES[midi % 12];
+    const octave = Math.floor(midi / 12) - 1;
+    return `${pitchClass}${octave}`;
+}
+
 function getGridLineClass(step) {
     if (step === 0) {
         return "bar-start";
@@ -105,3 +113,21 @@ clearButton.addEventListener("click", function () {
 
     statusMessage.textContent = "All notes cleared.";
 });
+
+function updateScrollFades() {
+    const maximumScrollTop =
+        scrollViewport.scrollHeight - scrollViewport.clientHeight;
+
+    pianoRollPanel.classList.toggle(
+        "can-scroll-up",
+        scrollViewport.scrollTop > 1
+    );
+    pianoRollPanel.classList.toggle(
+        "can-scroll-down",
+        scrollViewport.scrollTop < maximumScrollTop - 1
+    );
+}
+
+scrollViewport.addEventListener("scroll", updateScrollFades);
+window.addEventListener("resize", updateScrollFades);
+updateScrollFades();
