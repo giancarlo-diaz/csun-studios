@@ -3,8 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
     <body>
-        <h1>Popup Test</h1>
-        <button id="newProjectButton">Create New Project</button>
+        <h3>Choose an option:</h3>
+        <button class = "popup", id="newProjectButton" onclick ="redirectAndClose()">Create New Project</button>
     </body>
+    <script>
+        function redirectAndClose() {
+        window.opener.location.href ="../MIDIPage/index.html"
+        window.close()
+        }
+    </script>
 </html>
