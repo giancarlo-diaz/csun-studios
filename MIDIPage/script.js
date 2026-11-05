@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+
 const grid = document.getElementById("pianoRoll");
 const statusMessage = document.getElementById("statusMessage");
 const clearButton = document.getElementById("clearButton");
@@ -6,8 +9,85 @@ const STEPS_PER_BEAT = 4;
 const BEATS_PER_BAR = 4;
 const TOTAL_STEPS = STEPS_PER_BEAT * BEATS_PER_BAR;
 
-// The sample is C4, so the row labels run from C5 down to C4.
+class AudioTrackNode {
+
+    constructor(note, audio_file){
+        this.note = note; // e.g. "C4"
+        this.audio_file = path.resolve(`Instrument_Samples/${audio_file}`); // The specific audio file for note
+    }
+
+    doesFileExist(){
+        return fs.existsSync(this.audio_file);
+    }
+
+    getAudioBuffer(){
+        if(!this.doesFileExist()){
+            throw new Error(`Audio file not found at: ${this.audio_file}`);
+        }
+        return fs.readFileSync(this.audio_file);
+    }
+
+    play(){
+        const sound = new Audio();
+        sound.src = this.audio_file;
+        sound.play();
+    }
+
+}
+
+
+/*fs.readFile('Instrument_Samples/banjo', 'utf8', (err, data) => {
+    if (err) {
+        console.error("Error reading file:", err);
+        return;
+    }
+    // Process the file data
+});*/
+
+// List of raw notes
 const notes = [
+    "D6", "D#6", "C6", "B5", "A#5", "A5", "G#5", "G5", "F#5", "F5", "E5", "D#5", "D5", "C#5", 
+    "C5", "B4", "A#4", "A4", "G#4", "G4", "F#4", "F4", "E4", "D#4", "D4", "C#4", "C4", 
+    "B3", "A#3", "A3", "G#3", "G3", "F#3", "F3", "E3", "D#3", "D3", "C#3", "C3"
+];
+
+// Current soundpack to use
+const currSound = 'banjo';
+
+// Maps sounds to notes?
+const noteAssign = notes.map(note => {
+    const baseNoteName = note.replace('#', '_sharp');
+    const fileName = `${currSound}/${currSound}_${baseNoteName}.wav`;
+    return new AudioTrackNode(note, fileName);
+});
+
+function playSelectedNote(note){
+    const selectedNote = noteAssign.find(n => n.note === note);
+    if (selectedNote) {
+        selectedNote.play();
+    }
+    else{
+        console.log("Note not found");
+    }
+}
+
+
+// The sample is C4, so the row labels run from C5 down to C4.
+/*const notes = [
+    { name: "D6", semitones: 0 },
+    { name: "D#6", semitones: 0 },
+    { name: "C6", semitones: 0 },
+    { name: "B5", semitones: 0 },
+    { name: "A#5", semitones: 0 },
+    { name: "A5", semitones: 0 },
+    { name: "G#5", semitones: 0 },
+    { name: "G5", semitones: 0 },
+    { name: "F#5", semitones: 0 },  
+    { name: "F5", semitones: 0 },
+    { name: "E5", semitones: 0 },
+    { name: "D#5", semitones: 0 },
+    { name: "D5", semitones: 0 },
+    { name: "C#5", semitones: 0 }, 
     { name: "C5", semitones: 12 },
     { name: "B4", semitones: 11 },
     { name: "A#4", semitones: 10 },
@@ -20,11 +100,26 @@ const notes = [
     { name: "D#4", semitones: 3 },
     { name: "D4", semitones: 2 },
     { name: "C#4", semitones: 1 },
-    { name: "C4", semitones: 0 }
-];
+    { name: "C4", semitones: 0 },
+    { name: "B3", semitones: 0 },
+    { name: "A#3", semitones: 0 },
+    { name: "A3", semitones: 0 },
+    { name: "G#3", semitones: 0 },
+    { name: "G3", semitones: 0 },
+    { name: "F#3", semitones: 0 },  
+    { name: "F3", semitones: 0 },
+    { name: "E3", semitones: 0 },
+    { name: "D#3", semitones: 0 },
+    { name: "D3", semitones: 0 },
+    { name: "C#3", semitones: 0 }, 
+    { name: "C3", semitones: 0 },    
+];*/
 
-for (const note of notes) {
-    const isSharp = note.name.includes("#");
+
+
+
+for (const trackNote of noteAssign) {
+    const isSharp = trackNote.note.includes("#");
     const row = document.createElement("div");
     row.classList.add("note-row");
 
@@ -37,7 +132,7 @@ for (const note of notes) {
 
     const key = document.createElement("span");
     key.classList.add("piano-key", isSharp ? "sharp" : "natural");
-    key.textContent = note.name;
+    key.textContent = trackNote.note;
     keySlot.appendChild(key);
     row.appendChild(keySlot);
 
@@ -45,7 +140,7 @@ for (const note of notes) {
         const cell = document.createElement("button");
         cell.type = "button";
         cell.classList.add("cell", getGridLineClass(step));
-        cell.setAttribute("aria-label", `${note.name}, step ${step + 1}`);
+        cell.setAttribute("aria-label", `${trackNote.note}, step ${step + 1}`);
         cell.setAttribute("aria-pressed", "false");
 
         cell.addEventListener("click", function () {
@@ -53,12 +148,12 @@ for (const note of notes) {
             cell.setAttribute("aria-pressed", String(isActive));
 
             if (isActive) {
-                playNote(note.semitones);
+                playNote(trackNote.semitones);
                 statusMessage.textContent =
-                    `${note.name} selected at step ${step + 1}.`;
+                    `${trackNote.note} selected at step ${step + 1}.`;
             } else {
                 statusMessage.textContent =
-                    `${note.name} deselected at step ${step + 1}.`;
+                    `${trackNote.note} deselected at step ${step + 1}.`;
             }
         });
 
@@ -104,4 +199,4 @@ clearButton.addEventListener("click", function () {
     }
 
     statusMessage.textContent = "All notes cleared.";
-});
+}); 
