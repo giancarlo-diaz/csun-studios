@@ -19,7 +19,12 @@
         </header>
 
         <section class="piano-roll-panel" aria-label="Piano roll editor">
-            <div class="piano-roll-scroll">
+            <div
+                class="piano-roll-scroll"
+                role="region"
+                aria-label="Scrollable piano roll grid"
+                tabindex="0"
+            >
                 <div id="pianoRoll" aria-label="One-bar note grid"></div>
             </div>
         </section>
