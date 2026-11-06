@@ -145,6 +145,11 @@ button:focus-visible {
     cursor: pointer;
 }
 
+.step-cell.active {
+    background-color: #e63946;
+    border-color: #c1121f;
+}
+
 .note-row:first-child .cell {
     border-top: 0;
 }

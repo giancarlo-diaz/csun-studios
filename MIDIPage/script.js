@@ -1,6 +1,3 @@
-import fs from 'fs';
-import path from 'path';
-
 const grid = document.getElementById("pianoRoll");
 const statusMessage = document.getElementById("statusMessage");
 const clearButton = document.getElementById("clearButton");
@@ -13,10 +10,10 @@ class AudioTrackNode {
 
     constructor(note, audio_file){
         this.note = note; // e.g. "C4"
-        this.audio_file = `Instrument_Samples/${audio_file}`; // The specific audio file for note
+        this.audio_file = audio_file; // The specific audio file for note
     }
 
-    doesFileExist(){
+    /*doesFileExist(){
         return fs.existsSync(this.audio_file);
     }
 
@@ -25,50 +22,53 @@ class AudioTrackNode {
             throw new Error(`Audio file not found at: ${this.audio_file}`);
         }
         return fs.readFileSync(this.audio_file);
-    }
+    }*/
 
     play(){
-        const sound = new Audio();
-        sound.src = this.audio_file;
+        const sound = new Audio(this.audio_file);
+
+        sound.addEventListener("error", function (event) {
+            console.error(`Error loading audio file: ${sound.src}`, event);
+            statusMessage.textContent = `Error loading audio file: ${sound.src}`;
+        });
+
         sound.play().catch(err => console.warn("Playback failed:", err));
     }
 
 }
 
-
-/*fs.readFile('Instrument_Samples/banjo', 'utf8', (err, data) => {
-    if (err) {
-        console.error("Error reading file:", err);
-        return;
-    }
-    // Process the file data
-});*/
-
 // List of raw notes
 const notes = [
-    "D6", "D#6", "C6", "B5", "A#5", "A5", "G#5", "G5", "F#5", "F5", "E5", "D#5", "D5", "C#5", 
+    "D#6", "D6", "C#6", "C6", "B5", "A#5", "A5", "G#5", "G5", "F#5", "F5", "E5", "D#5", "D5", "C#5", 
     "C5", "B4", "A#4", "A4", "G#4", "G4", "F#4", "F4", "E4", "D#4", "D4", "C#4", "C4", 
     "B3", "A#3", "A3", "G#3", "G3", "F#3", "F3", "E3", "D#3", "D3", "C#3", "C3"
 ];
 
 // Current soundpack to use
-const currSound = 'banjo';
+const currSound = 'flute';
 
 // Maps sounds to notes?
 const noteAssign = notes.map(note => {
-    const baseNoteName = note.replace('#', '_sharp');
-    const fileName = `${currSound}/${currSound}_${baseNoteName}.mp3`;
+    const baseNoteName = note.replace('#', 's');
+    const fileName = `./Instrument_Samples/${currSound}/${currSound}_${baseNoteName}_1_piano_normal.mp3`;
     return new AudioTrackNode(note, fileName);
 });
 
+
+// Genarate the piano roll grid dynamically based on the noteAssign array
 const gridPiano = document.getElementById("pianoRoll") || document.querySelector(".piano-roll");
 
 if(!gridPiano){
     console.error("Piano roll grid not found");
 }
 else{
+
     for(const trackNote of noteAssign){
+
+        // Check if note is sharp
         const isSharp = trackNote.note.includes("#");
+
+        // Create the note row for the piano roll
         const row = document.createElement("div");
         row.classList.add("note-row");
 
@@ -76,29 +76,72 @@ else{
             row.classList.add("sharp-row");
         }
 
+        // Create the piano key slot and key
         const keySlot = document.createElement("div");
         keySlot.classList.add("piano-key-slot");
 
+        // Create piano key label
         const key = document.createElement("span");
         key.classList.add("piano-key", isSharp ? "sharp" : "natural");
+
         key.textContent = trackNote.note;
+
+        //Add key to slot
         keySlot.appendChild(key);
+
+        // Add slot to row
         row.appendChild(keySlot);
 
-        const TOTAL_STEPS = window.TOTAL_STEPS || 16;
-        const getGridLineClass = window.getGridLineClass || (() => "standard-cell");
-        const statusMessage = document.getElementById("statusMessage") || {textContent: ""};
-
+        // Create the step cells for the piano roll
         for(let step = 0; step < TOTAL_STEPS; step++){
+
             const stepCell = document.createElement("button");
+
             stepCell.type = "button";
-            stepCell.classList.add("step-cell", getGridLineClass(step));
-            stepCell.setAttribute("aria-label", `${trackNote.note}, step ${step + 1}`);
-            stepCell.setAttribute("aria-pressed", "false");
+
+            stepCell.classList.add(
+                "step-cell", getGridLineClass(step)
+            );
+
+            stepCell.setAttribute(
+                "aria-label", `${trackNote.note}, step ${step + 1}`
+            );
+
+            stepCell.setAttribute(
+                "aria-pressed", "false"
+            );
+
+            //Add cell to row
+            row.appendChild(stepCell);
+
+            stepCell.addEventListener("click", function () {
+
+                // toggle active class on the step cell
+                stepCell.classList.toggle("active");
+
+                // check if cell is active
+                const isActive = stepCell.classList.contains("active");
+
+                // update aria-pressed attribute for accessibility
+                stepCell.setAttribute("aria-pressed", String(isActive));
+
+                // update status message  
+                statusMessage.textContent = `${trackNote.note} ${isActive ? "selected" : "deselected"} at step ${step + 1}.`;
+
+                if(isActive){
+                    playSelectedNote(trackNote.note);
+                }
+
+            });
         }
 
+        //Add completed row to piano roll grid
         gridPiano.appendChild(row);
     }
+}
+
+function getGridLineClass(step){
+    return step % 4 === 0 ? "beat-start" : "subdivision";
 }
 
 function playSelectedNote(note){
@@ -111,7 +154,16 @@ function playSelectedNote(note){
     }
 }
 
+clearButton.addEventListener("click", function () {
+    const activeCells = grid.querySelectorAll(".step-cell.active");
 
+    for (const cell of activeCells) {
+        cell.classList.remove("active");
+        cell.setAttribute("aria-pressed", "false");
+    }
+
+    statusMessage.textContent = "All notes cleared.";
+});
 
 
 // The sample is C4, so the row labels run from C5 down to C4.
