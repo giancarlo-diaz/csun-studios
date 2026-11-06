@@ -13,7 +13,7 @@ class AudioTrackNode {
 
     constructor(note, audio_file){
         this.note = note; // e.g. "C4"
-        this.audio_file = path.resolve(`Instrument_Samples/${audio_file}`); // The specific audio file for note
+        this.audio_file = `Instrument_Samples/${audio_file}`; // The specific audio file for note
     }
 
     doesFileExist(){
@@ -30,7 +30,7 @@ class AudioTrackNode {
     play(){
         const sound = new Audio();
         sound.src = this.audio_file;
-        sound.play();
+        sound.play().catch(err => console.warn("Playback failed:", err));
     }
 
 }
@@ -57,9 +57,46 @@ const currSound = 'banjo';
 // Maps sounds to notes?
 const noteAssign = notes.map(note => {
     const baseNoteName = note.replace('#', '_sharp');
-    const fileName = `${currSound}/${currSound}_${baseNoteName}.wav`;
+    const fileName = `${currSound}/${currSound}_${baseNoteName}.mp3`;
     return new AudioTrackNode(note, fileName);
 });
+
+const gridPiano = document.getElementById("pianoRoll") || document.querySelector(".piano-roll");
+
+if(!gridPiano){
+    console.error("Piano roll grid not found");
+}
+else{
+    for(const trackNote of noteAssign){
+        const isSharp = trackNote.note.includes("#");
+        const row = document.createElement("div");
+        row.classList.add("note-row");
+
+        if(isSharp){
+            row.classList.add("sharp-row");
+        }
+
+        const keySlot = document.createElement("div");
+        keySlot.classList.add("piano-key-slot");
+
+        const key = document.createElement("span");
+        key.classList.add("piano-key", isSharp ? "sharp" : "natural");
+        key.textContent = trackNote.note;
+        keySlot.appendChild(key);
+        row.appendChild(keySlot);
+
+        for(let step = 0; step < TOTAL_STEPS; step++){
+            const stepCell = document.createElement("div");
+            stepCell.classList.add("step-cell");
+            stepCell.addEventListener("click", () => {
+                playSelectedNote(trackNote.note);
+            });
+            row.appendChild(stepCell);
+        }
+
+        gridPiano.appendChild(row);
+    }
+}
 
 function playSelectedNote(note){
     const selectedNote = noteAssign.find(n => n.note === note);
@@ -70,6 +107,8 @@ function playSelectedNote(note){
         console.log("Note not found");
     }
 }
+
+
 
 
 // The sample is C4, so the row labels run from C5 down to C4.
@@ -118,7 +157,7 @@ function playSelectedNote(note){
 
 
 
-for (const trackNote of noteAssign) {
+/*for (const trackNote of noteAssign) {
     const isSharp = trackNote.note.includes("#");
     const row = document.createElement("div");
     row.classList.add("note-row");
@@ -199,4 +238,4 @@ clearButton.addEventListener("click", function () {
     }
 
     statusMessage.textContent = "All notes cleared.";
-}); 
+}); */
