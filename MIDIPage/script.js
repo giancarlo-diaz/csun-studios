@@ -85,13 +85,16 @@ else{
         keySlot.appendChild(key);
         row.appendChild(keySlot);
 
+        const TOTAL_STEPS = window.TOTAL_STEPS || 16;
+        const getGridLineClass = window.getGridLineClass || (() => "standard-cell");
+        const statusMessage = document.getElementById("statusMessage") || {textContent: ""};
+
         for(let step = 0; step < TOTAL_STEPS; step++){
-            const stepCell = document.createElement("div");
-            stepCell.classList.add("step-cell");
-            stepCell.addEventListener("click", () => {
-                playSelectedNote(trackNote.note);
-            });
-            row.appendChild(stepCell);
+            const stepCell = document.createElement("button");
+            stepCell.type = "button";
+            stepCell.classList.add("step-cell", getGridLineClass(step));
+            stepCell.setAttribute("aria-label", `${trackNote.note}, step ${step + 1}`);
+            stepCell.setAttribute("aria-pressed", "false");
         }
 
         gridPiano.appendChild(row);
