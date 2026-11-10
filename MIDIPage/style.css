@@ -60,6 +60,37 @@ button:focus-visible {
     outline-offset: 3px;
 }
 
+.playback-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+#playButton,
+#stopButton {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 6px;
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#playButton {
+    background: #26834a;
+}
+
+#playButton:hover {
+    background: #1d6639;
+}
+
+#stopButton {
+    background: #55555b;
+}
+
+#stopButton:hover {
+    background: #3e3e43;
+}
+
 .page-header h1 {
     margin-bottom: 0;
 }
@@ -255,6 +286,18 @@ button:focus-visible {
     border-color: var(--csun-red-dark);
 }
 
+.cell.playhead::before {
+    position: absolute;
+    z-index: 4;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: #f0a000;
+    content: "";
+    pointer-events: none;
+}
+
 .grid-controls {
     display: flex;
     align-items: center;
@@ -296,3 +339,4 @@ button:focus-visible {
         flex-direction: column;
     }
 }
+
