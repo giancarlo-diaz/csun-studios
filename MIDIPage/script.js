@@ -68,6 +68,7 @@ for (const note of notes) {
     cell.setAttribute("aria-pressed", String(isActive));
 
     if (isActive) {
+        playNote(note.semitones);
         statusMessage.textContent =
             `${note.name} selected at step ${beat + 1}.`;
     } else {
