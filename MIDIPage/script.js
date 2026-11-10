@@ -1,14 +1,6 @@
 
-/*function playSound(soundId, rate) {
-    const audio = document.getElementById(soundId);
-
-    audio.playbackRate = rate;
-    audio.preservesPitch = false;
-    audio.currentTime = 0;
-
-    audio.play();
-}
-*/
+const playButton = document.getElementById("playButton");
+const stopButton = document.getElementById("stopButton");
 const grid = document.getElementById("pianoRoll");
 const statusMessage = document.getElementById("statusMessage");
 const clearButton = document.getElementById("clearButton");
@@ -46,6 +38,11 @@ const notes = [
     { name: "C3", semitones: 0 }
 ];
 
+let currentStep = 0;
+let playbackTimer = null;
+
+const STEP_DURATION = 125;
+
 // Generate each row and its 16 cells.
 for (const note of notes) {
     const row = document.createElement("div");
@@ -59,22 +56,25 @@ for (const note of notes) {
     for (let beat = 0; beat < 16; beat++) {
         const cell = document.createElement("button");
         cell.classList.add("cell");
+
+        cell.dataset.semitones = note.semitones;
+        cell.dataset.step = beat;
+
         cell.setAttribute("aria-label", `${note.name}, step ${beat + 1}`);
         cell.setAttribute("aria-pressed", "false");
 
         cell.addEventListener("click", function () {
-            const isActive = cell.classList.toggle("active");
-            cell.setAttribute("aria-pressed", String(isActive));
+    const isActive = cell.classList.toggle("active");
+    cell.setAttribute("aria-pressed", String(isActive));
 
-            if (isActive) {
-                playNote(note.semitones);
-                statusMessage.textContent =
-                    `${note.name} selected at step ${beat + 1}.`;
-            } else {
-                statusMessage.textContent =
-                    `${note.name} deselected at step ${beat + 1}.`;
-            }
-        });
+    if (isActive) {
+        statusMessage.textContent =
+            `${note.name} selected at step ${beat + 1}.`;
+    } else {
+        statusMessage.textContent =
+            `${note.name} deselected at step ${beat + 1}.`;
+    }
+});
 
         row.appendChild(cell);
     }
@@ -96,6 +96,81 @@ function playNote(semitones) {
             "Audio couldn't play. Check the sound file and browser console.";
     });
 }
+
+
+// Move the playhead to the next column and play its active notes.
+function playStep() {
+
+    // Remove the playhead from the previous column.
+    grid.querySelectorAll(".playhead").forEach(cell => {
+        cell.classList.remove("playhead");
+    });
+
+    // Find every cell belonging to the current column.
+    const currentCells = grid.querySelectorAll(
+        `[data-step="${currentStep}"]`
+    );
+
+    // Go through every note in this column.
+    for (const cell of currentCells) {
+
+        // Highlight this cell to show the playhead's position.
+        cell.classList.add("playhead");
+
+        // If the cell is selected, play its note.
+        if (cell.classList.contains("active")) {
+            const semitones = Number(cell.dataset.semitones);
+            playNote(semitones);
+        }
+    }
+
+    // Move to the next column.
+    currentStep++;
+
+    // Start over after the sixteenth column.
+    if (currentStep >= 16) {
+        currentStep = 0;
+    }
+}
+
+
+// Start playing the piano roll.
+function startPlayback() {
+
+    // Prevent multiple playback timers from running at once.
+    if (playbackTimer !== null) {
+        return;
+    }
+
+    currentStep = 0;
+
+    // Play the first column immediately.
+    playStep();
+
+    // Continue moving through the columns.
+    playbackTimer = setInterval(playStep, STEP_DURATION);
+}
+
+
+// Stop playing the piano roll.
+function stopPlayback() {
+
+    clearInterval(playbackTimer);
+    playbackTimer = null;
+
+    // Remove the playhead from every cell.
+    grid.querySelectorAll(".playhead").forEach(cell => {
+        cell.classList.remove("playhead");
+    });
+
+    currentStep = 0;
+}
+
+
+// Connect the buttons to the playback functions.
+playButton.addEventListener("click", startPlayback);
+stopButton.addEventListener("click", stopPlayback);
+
 
 // Clear all selected cells.
 clearButton.addEventListener("click", function () {

@@ -14,10 +14,18 @@
     <h1>CSUN Studios</h1>
     <h2>Piano Roll</h2>
 
-    <div id="pianoRoll"></div>
+    <div class="grid-controls">
+        <p id="statusMessage" aria-live="polite">
+            Click a cell to add a note.
+        </p>
 
-    <p id="statusMessage">Click a cell to add a note.</p>
-    <button id="clearButton">Clear Notes</button>
+        <div class="playback-controls">
+            <button id="playButton" type="button">Play</button>
+            <button id="stopButton" type="button">Stop</button>
+            <button id="clearButton" type="button">Clear Notes</button>
+        </div>
 
+
+        <div id="pianoRoll"></div>
 </body>
 </html>
