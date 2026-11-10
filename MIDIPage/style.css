@@ -293,7 +293,7 @@ button:focus-visible {
     bottom: 0;
     left: 0;
     width: 3px;
-    background: #f0a000;
+    background: #5dbbf5;
     content: "";
     pointer-events: none;
 }
