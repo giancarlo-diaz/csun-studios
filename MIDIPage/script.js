@@ -45,7 +45,7 @@ const notes = [
 ];
 
 // Current soundpack to use
-const currSound = 'flute';
+const currSound = 'clarinet';
 
 // Maps sounds to notes?
 const noteAssign = notes.map(note => {
