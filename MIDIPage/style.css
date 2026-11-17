@@ -308,6 +308,7 @@ button:focus-visible {
 
 #statusMessage {
     margin: 0;
+    color :  #d26767;
 }
 
 #clearButton {
