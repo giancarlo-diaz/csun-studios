@@ -236,7 +236,7 @@ async function loadAudioSample() {
             sampleLoadPromise = (async function () {
 
                 const response = await fetch(
-                    "Piano Note C Sound Effect.mp3"
+                    "ReworkPianoSound.wav"
                 );
 
                 if (!response.ok) {
