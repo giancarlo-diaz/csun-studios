@@ -4,7 +4,7 @@
 
 import { project, STEPS_PER_BEAT, STEPS_PER_BAR } from "./Project.js";
 
-const LOWEST_MIDI_NOTE = 40;
+const LOWEST_MIDI_NOTE = 35;
 const HIGHEST_MIDI_NOTE = 70;
 
 const PITCH_CLASSES = [
