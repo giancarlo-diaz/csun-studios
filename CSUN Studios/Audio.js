@@ -2,10 +2,12 @@
 // It knows nothing about the DOM or about timing/looping.
 
 import { INSTRUMENTS } from "./Instruments.js";
+import { DRUMS, DRUM_NOTES } from "./Drums.js";
 
 const MASTER_VOLUME = 0.8;
 const OSCILLATOR_PEAK = 0.25;
 
+let noiseBuffer = null;
 let audioContext = null;
 let masterGain = null;
 
@@ -142,8 +144,31 @@ function run(source, nodes, startTime, stopTime) {
     }
 }
 
+
+function getNoiseBuffer() {
+
+    if (noiseBuffer) return noiseBuffer;
+
+    const bufferSize = audioContext.sampleRate;
+
+    noiseBuffer = audioContext.createBuffer(
+        1,
+        bufferSize,
+        audioContext.sampleRate
+    );
+
+    const data = noiseBuffer.getChannelData(0);
+
+    for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+    }
+
+    return noiseBuffer;
+}
+
 // Play one MIDI note on a track's instrument at an exact audio-clock time.
 // duration only matters for oscillator instruments; samples play out fully.
+
 export function playNote(track, midi, time, duration) {
 
     const instrument = INSTRUMENTS[track.instrument];
@@ -155,12 +180,29 @@ export function playNote(track, midi, time, duration) {
 
         source.buffer = buffers.get(track.instrument);
 
-        // Each semitone changes playback speed by 2^(1/12).
-        source.playbackRate.value = 2 ** ((midi - instrument.baseMidi) / 12);
+        source.playbackRate.value =
+            2 ** ((midi - instrument.baseMidi) / 12);
 
         source.connect(destination);
 
         run(source, [source], time);
+
+    } else if (instrument.type === "drumkit") {
+
+        const drum = DRUM_NOTES[midi];
+
+        // Ignore MIDI notes that aren't assigned to a drum.
+        if (!drum) return;
+
+        const drumFunction = DRUMS[drum.voice];
+
+        drumFunction(
+            audioContext,
+            destination,
+            time,
+            run,
+            getNoiseBuffer()
+        );
 
     } else {
 
@@ -168,12 +210,21 @@ export function playNote(track, midi, time, duration) {
         const envelope = audioContext.createGain();
 
         source.type = instrument.wave;
-        source.frequency.value = 440 * 2 ** ((midi - 69) / 12);
 
-        // Short fade in and out so notes don't click.
+        source.frequency.value =
+            440 * 2 ** ((midi - 69) / 12);
+
         envelope.gain.setValueAtTime(0, time);
-        envelope.gain.linearRampToValueAtTime(OSCILLATOR_PEAK, time + 0.01);
-        envelope.gain.linearRampToValueAtTime(0, time + duration);
+
+        envelope.gain.linearRampToValueAtTime(
+            OSCILLATOR_PEAK,
+            time + 0.01
+        );
+
+        envelope.gain.linearRampToValueAtTime(
+            0,
+            time + duration
+        );
 
         source.connect(envelope);
         envelope.connect(destination);
@@ -181,6 +232,7 @@ export function playNote(track, midi, time, duration) {
         run(source, [source, envelope], time, time + duration + 0.02);
     }
 }
+
 
 export function stopAllNotes() {
 
