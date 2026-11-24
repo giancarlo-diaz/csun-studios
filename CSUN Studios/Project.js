@@ -31,11 +31,11 @@ export function addTrack(instrument = "piano") {
         id,
         name: `Track ${id}`,
         instrument,       // a key of INSTRUMENTS
-        volume: 0.8,      // 0 to 1
+        volume: 0.6,      // 0 to 1
         muted: false,
 
         // One Set of MIDI note numbers per step.
-        steps: Array.from({ length: project.totalSteps }, () => new Set())
+        steps: Array.from({ length: project.totalSteps }, () => new Map())
     };
 
     project.tracks.push(track);

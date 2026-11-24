@@ -7,7 +7,7 @@ export const INSTRUMENTS = {
         baseMidi: 60
     },
 
-    synth: {
+    Square_Synth: {
         name: "Synth",
         type: "oscillator",
         wave: "square"
