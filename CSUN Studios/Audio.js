@@ -15,6 +15,9 @@ const buffers = new Map();     // instrument id -> decoded sample
 const loading = new Map();     // instrument id -> load promise
 const trackGains = new Map();  // track id -> GainNode (volume / mute)
 
+//sf2 maps
+const sf2map = new Map(); // instrument id -> sf2 object
+
 // Every note playing or scheduled, so Stop can silence them.
 const activeSources = new Set();
 
@@ -42,13 +45,34 @@ export function getTime() {
 
 // Download and decode an instrument's sample once. Oscillators need nothing.
 export async function loadInstrument(id) {
+    console.log("bruh");
 
     ensureContext();
 
     const instrument = INSTRUMENTS[id];
 
     if (instrument.type !== "sample") return;
+    else if(instrument.type === "sf2") {
+        console.log("loader");
+        if(!loading.has(id)) {
+            loading.set(id, fetch(instrument.url))
+            .then(res => {
+                if(!res.ok) throw new Error(`Could not load the ${instrument.name} soundfont.`);
+                return res.arrayBuffer();
+            })
+            .then(async(arrayBuffer) => {
+                const synth = new SF2Synth(audioContext, arrayBuffer);
+                await synth.ready;
+                sf2Synths.set(id, synth);
+            })
+            .catch(err => {
+                loading.delete(id);
+                throw err;
+            })
+        };
+    }
 
+    console.log("loaded");
     if (!loading.has(id)) {
 
         loading.set(id, fetch(instrument.url)
@@ -204,7 +228,27 @@ export function playNote(track, midi, time, duration) {
             getNoiseBuffer()
         );
 
-    } else {
+    } 
+    else if(instrument.type === "sf2"){
+        const synth = sf2map.get(track.instrument);
+        if(!synth) return;
+
+        synth.connect(destination);
+
+        const delayMs = Math.max(0, time - audioContext.currentTime) * 1000;
+
+        //console.log("played note");
+
+        setTimeout(() => {
+            synth.programChange(0, instrument.preset || 0);
+            synth.noteOn(0, midi, 100);
+        }, delayMs);
+
+        setTimeout(() => {
+            synth.noteOff(0, midi);
+        }, delayMs + duration * 1000);
+    }
+    else {
 
         const source = audioContext.createOscillator();
         const envelope = audioContext.createGain();
@@ -242,6 +286,10 @@ export function stopAllNotes() {
         } catch (error) {
             // Already stopped.
         }
+    }
+
+    for (const synth of sf2Synths.values()) {
+        synth.allNotesOff();
     }
 
     activeSources.clear();
