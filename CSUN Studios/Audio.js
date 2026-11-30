@@ -3,6 +3,9 @@
 
 import { INSTRUMENTS } from "./Instruments.js";
 import { DRUMS, DRUM_NOTES } from "./Drums.js";
+import {SF2Synth} from "./SF2Synth.js";
+
+console.log("SF2Synth imported:", typeof SF2Synth);
 
 const MASTER_VOLUME = 0.8;
 const OSCILLATOR_PEAK = 0.25;
@@ -16,7 +19,8 @@ const loading = new Map();     // instrument id -> load promise
 const trackGains = new Map();  // track id -> GainNode (volume / mute)
 
 //sf2 maps
-const sf2map = new Map(); // instrument id -> sf2 object
+const sf2Synths = new Map(); // instrument id -> sf2 object
+const sf2Connections = new Set();
 
 // Every note playing or scheduled, so Stop can silence them.
 const activeSources = new Set();
@@ -51,25 +55,55 @@ export async function loadInstrument(id) {
 
     const instrument = INSTRUMENTS[id];
 
-    if (instrument.type !== "sample") return;
-    else if(instrument.type === "sf2") {
+   /* if (instrument.type !== "sample"){ 
+        return;
+    }*/
+
+    if(instrument.type === "sf2") {
+
         console.log("loader");
+
         if(!loading.has(id)) {
-            loading.set(id, fetch(instrument.url))
+            console.log("loading sf2 id file blah blah blah");
+
+            //loading.set(id, fetch(instrument.url))
+            const promise = fetch(instrument.url)
             .then(res => {
                 if(!res.ok) throw new Error(`Could not load the ${instrument.name} soundfont.`);
+                console.log("no error");
                 return res.arrayBuffer();
             })
             .then(async(arrayBuffer) => {
+                console.log("array buffer loaded");
+
                 const synth = new SF2Synth(audioContext, arrayBuffer);
+
+                console.log("synth created");
+
                 await synth.ready;
+
+                console.log("synth ready");
+
                 sf2Synths.set(id, synth);
+               // console.log("synth ready");
             })
             .catch(err => {
                 loading.delete(id);
                 throw err;
             })
+
+             loading.set(id, promise);
+            
+
         };
+        return loading.get(id);
+
+        /*loading.set(id, promise);
+        return promise;*/
+
+    }
+    else if (instrument.type !== "sample"){ 
+        return;
     }
 
     console.log("loaded");
@@ -230,10 +264,27 @@ export function playNote(track, midi, time, duration) {
 
     } 
     else if(instrument.type === "sf2"){
-        const synth = sf2map.get(track.instrument);
+        const synth = sf2Synths.get(track.instrument);
         if(!synth) return;
 
-        synth.connect(destination);
+        if(!sf2Connections.has(track.instrument)) {
+            synth.connect(destination);
+            sf2Connections.add(track.instrument);
+        }
+
+        const delayMs = Math.max(0, time - audioContext.currentTime) * 1000;
+
+        setTimeout(() => {
+            synth.programChange(0, instrument.preset || 0);
+
+            synth.noteOn(0, midi, 100);
+        }), delayMs;
+
+        setTimeout(() => {
+            synth.noteOff(0, midi);
+        }), delayMs + duration * 1000;
+
+        /*synth.connect(destination);
 
         const delayMs = Math.max(0, time - audioContext.currentTime) * 1000;
 
@@ -246,7 +297,7 @@ export function playNote(track, midi, time, duration) {
 
         setTimeout(() => {
             synth.noteOff(0, midi);
-        }, delayMs + duration * 1000);
+        }, delayMs + duration * 1000);*/
     }
     else {
 

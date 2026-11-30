@@ -19,7 +19,7 @@ import {
     playNote,
     updateTrackGain,
     getTime
-} from "./audio.js";
+} from "./Audio.js";
 import { startPlayback, stopPlayback, setPlayheadListener } from "./Transport.js";
 import { initPianoRoll } from "./pianoRoll.js";
 
