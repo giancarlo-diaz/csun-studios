@@ -55,10 +55,7 @@ export async function loadInstrument(id) {
 
     const instrument = INSTRUMENTS[id];
 
-   /* if (instrument.type !== "sample"){ 
-        return;
-    }*/
-
+   
     if(instrument.type === "sf2") {
 
         console.log("loader");
@@ -283,21 +280,6 @@ export function playNote(track, midi, time, duration) {
         setTimeout(() => {
             synth.noteOff(0, midi);
         }), delayMs + duration * 1000;
-
-        /*synth.connect(destination);
-
-        const delayMs = Math.max(0, time - audioContext.currentTime) * 1000;
-
-        //console.log("played note");
-
-        setTimeout(() => {
-            synth.programChange(0, instrument.preset || 0);
-            synth.noteOn(0, midi, 100);
-        }, delayMs);
-
-        setTimeout(() => {
-            synth.noteOff(0, midi);
-        }, delayMs + duration * 1000);*/
     }
     else {
 
