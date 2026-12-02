@@ -4,8 +4,10 @@
 
 import { project, STEPS_PER_BEAT, STEPS_PER_BAR } from "./Project.js";
 
-const LOWEST_MIDI_NOTE = 35;
-const HIGHEST_MIDI_NOTE = 70;
+// Full 88-key piano range. SoundFonts use MIDI note numbers and can support
+// the complete 0-127 MIDI range, but A0-C8 is the most useful musical default.
+const LOWEST_MIDI_NOTE = 21;   // A0
+const HIGHEST_MIDI_NOTE = 108; // C8
 
 const PITCH_CLASSES = [
     "C", "C#", "D", "D#", "E", "F",

@@ -1,0 +1,5 @@
+CSUN Studios/node_modules/
+CSUN Studios/dist/
+*.log
+.DS_Store
+Thumbs.db
