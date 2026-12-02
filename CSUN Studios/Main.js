@@ -12,10 +12,9 @@ import {
     MIN_BARS,
     MAX_BARS
 } from "./Project.js";
-import { INSTRUMENTS } from "./Instruments.js";
+import { DEFAULT_INSTRUMENT_ID, INSTRUMENTS } from "./Instruments.js";
 import {
     prepareAudio,
-    loadInstrument,
     playNote,
     updateTrackGain,
     getTime
@@ -60,7 +59,7 @@ async function previewNote(track, midi) {
     } catch (error) {
         console.error("Could not preview note:", error);
 
-        setStatus("Could not play note. Check the sample file and browser console.");
+        setStatus(`Could not play note: ${error.message}`);
     }
 }
 
@@ -116,7 +115,7 @@ trackSelect.addEventListener("change", function () {
 
 addTrackButton.addEventListener("click", function () {
 
-    const track = addTrack();
+    const track = addTrack(DEFAULT_INSTRUMENT_ID);
 
     renderTrackOptions();
     selectTrack(track);
@@ -128,10 +127,10 @@ instrumentSelect.addEventListener("change", function () {
 
     selectedTrack.instrument = instrumentSelect.value;
 
-    loadInstrument(selectedTrack.instrument).catch(function (error) {
+    prepareAudio([selectedTrack.instrument]).catch(function (error) {
         console.error("Could not load instrument:", error);
 
-        setStatus("Could not load that instrument.");
+        setStatus(`Could not load instrument: ${error.message}`);
     });
 });
 
@@ -197,7 +196,7 @@ playButton.addEventListener("click", async function () {
     } catch (error) {
         console.error("Playback error:", error);
 
-        setStatus("Could not start playback. Check the sample file and browser console.");
+        setStatus(`Could not start playback: ${error.message}`);
     }
 });
 
@@ -216,13 +215,8 @@ clearButton.addEventListener("click", function () {
 
 // ---------- start ----------
 
-const firstTrack = addTrack("piano");
+const firstTrack = addTrack(DEFAULT_INSTRUMENT_ID);
 
 renderTrackOptions();
 selectTrack(firstTrack);
 updateBarControls();
-
-// Start downloading the piano sample right away.
-loadInstrument("piano").catch(function (error) {
-    console.error("Audio preload failed:", error);
-});

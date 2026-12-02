@@ -2,7 +2,7 @@
 // It reads the project and asks the audio engine to play notes.
 
 import { project, getStepDuration } from "./Project.js";
-import { prepareAudio, getTime, playNote, stopAllNotes } from "./audio.js";
+import { prepareAudio, getTime, playNote, stopAllNotes } from "./Audio.js";
 
 const SCHEDULER_INTERVAL = 25; // ms between scheduler checks
 const SCHEDULE_AHEAD = 0.12;   // seconds of notes scheduled in advance

@@ -23,7 +23,7 @@ export function getStepDuration() {
     return 60 / project.bpm / STEPS_PER_BEAT; // seconds per step
 }
 
-export function addTrack(instrument = "piano") {
+export function addTrack(instrument) {
 
     const id = nextTrackId++;
 

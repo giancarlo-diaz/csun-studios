@@ -1,18 +1,16 @@
 {
   "name": "csun-studios",
   "version": "1.0.0",
-  "description": "",
-  "main": "Audio.js",
+  "description": "A browser-based SoundFont piano-roll sequencer.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
-  "keywords": [],
+  "keywords": ["soundfont", "piano-roll", "web-audio"],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
     "spessasynth_lib": "^4.4.11"
   },
