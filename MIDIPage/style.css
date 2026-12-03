@@ -62,6 +62,7 @@ button:focus-visible {
 
 .playback-buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
@@ -324,6 +325,26 @@ button:focus-visible {
 
 #clearButton:hover {
     background: var(--csun-red-dark);
+}
+
+#exportButton {
+    flex: 0 0 auto;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: #315e9a;
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#exportButton:hover:not(:disabled) {
+    background: #254a7d;
+}
+
+#exportButton:disabled {
+    cursor: wait;
+    opacity: 0.65;
 }
 
 @media (max-width: 600px) {
