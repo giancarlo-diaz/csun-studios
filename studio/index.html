@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSUN Studios - Piano Roll</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="session.js"></script>
+</head>
+<body hidden>
+    <main class="page-shell">
+        <a href="../index.html" class="back-button">
+            Back to main page
+        </a>
+
+        <header class="page-header">
+            <h1>CSUN Studios</h1>
+            <h2>Piano Roll</h2>
+        </header>
+
+        <div class="track-controls">
+            <select id="trackSelect" aria-label="Track"></select>
+            <button id="addTrackButton" type="button">+ Track</button>
+            <select id="instrumentSelect" aria-label="Instrument"></select>
+            <label>
+                <input id="muteCheckbox" type="checkbox">
+                Mute
+            </label>
+            <label>
+                Volume
+                <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8">
+            </label>
+
+            <div class="length-controls">
+                <button id="removeBarButton" type="button">&minus; Bar</button>
+                <span id="barCount" aria-live="polite">1 bar</span>
+                <button id="addBarButton" type="button">+ Bar</button>
+            </div>
+        </div>
+
+        <div class="track-controls">
+            <input id="projectTitle" type="text" maxlength="255"
+                   placeholder="Project name" aria-label="Project name">
+            <button id="saveButton" type="button">Save</button>
+
+            <select id="projectSelect" aria-label="Saved projects">
+                <option value="">Saved projects…</option>
+            </select>
+            <button id="openButton" type="button">Open</button>
+        </div>
+
+        <!-- save track button-->
+
+        <section class="piano-roll-panel" aria-label="Piano roll editor">
+            <div
+                class="piano-roll-scroll"
+                role="region"
+                aria-label="Scrollable piano roll grid"
+                tabindex="0"
+            >
+                <div id="pianoRoll" aria-label="Note grid"></div>
+            </div>
+        </section>
+
+        <div class="grid-controls">
+            <p id="statusMessage" aria-live="polite">
+                Click a cell to add a note.
+            </p>
+
+            <div class="playback-buttons">
+                <button id="playButton" type="button">Play</button>
+                <button id="stopButton" type="button">Stop</button>
+                <button id="clearButton" type="button">Clear Notes</button>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
