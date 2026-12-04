@@ -1,8 +1,10 @@
-// SoundFont audio engine. It owns the AudioContext, loads SoundFonts and
-// schedules MIDI note events. DOM and transport timing stay elsewhere.
+// Audio engine. It owns the AudioContext, loads SoundFonts, runs the
+// built-in synth voices and schedules notes. DOM and transport timing stay
+// elsewhere.
 
 import { INSTRUMENTS } from "./Instruments.js";
 import { SF2Synth } from "./SF2Synth.js";
+import { playSynthNote, stopSynthVoices } from "./Synth.js";
 
 const MASTER_VOLUME = 0.8;
 const MIDI_VOLUME_CONTROLLER = 7;
@@ -20,6 +22,10 @@ const loading = new Map();
 const sf2Synths = new Map();
 const connectedSynths = new Set();
 const sf2Timers = new Set();
+
+// One volume control per track for the built-in synth voices (SoundFont
+// tracks use MIDI volume instead). Keyed by track id.
+const trackOutputs = new Map();
 
 function ensureContext() {
     if (audioContext) return;
@@ -63,6 +69,38 @@ function applyTrackMix(track, synth) {
     );
 }
 
+function isSynthInstrument(instrument) {
+    return instrument.type === "synth";
+}
+
+// Synth tracks have no MIDI channel volume, so they get a gain node.
+// The squared curve matches how MIDI volume feels for SoundFont tracks.
+function getTrackOutput(track) {
+
+    let output = trackOutputs.get(track.id);
+
+    if (!output) {
+        output = audioContext.createGain();
+        output.connect(masterGain);
+        trackOutputs.set(track.id, output);
+
+        output.gain.value = getSynthTrackLevel(track);
+    }
+
+    return output;
+}
+
+function getSynthTrackLevel(track) {
+    return track.muted ? 0 : Math.max(0, Math.min(1, track.volume)) ** 2;
+}
+
+// The recorder in Export.js listens to the master output through this.
+export function getAudioGraph() {
+    ensureContext();
+
+    return { audioContext, masterGain };
+}
+
 export function getTime() {
     return audioContext.currentTime;
 }
@@ -74,6 +112,11 @@ export async function loadInstrument(id) {
 
     if (!instrument) {
         throw new Error(`Unknown instrument: ${id}`);
+    }
+
+    // Built-in synth voices are made on the fly: nothing to download.
+    if (isSynthInstrument(instrument)) {
+        return;
     }
 
     if (!loading.has(id)) {
@@ -123,6 +166,22 @@ export async function prepareAudio(instrumentIds) {
 }
 
 export function updateTrackGain(track) {
+    const instrument = INSTRUMENTS[track.instrument];
+
+    if (!instrument) return;
+
+    if (isSynthInstrument(instrument)) {
+        if (audioContext) {
+            getTrackOutput(track).gain.setTargetAtTime(
+                getSynthTrackLevel(track),
+                audioContext.currentTime,
+                0.01
+            );
+        }
+
+        return;
+    }
+
     const synth = sf2Synths.get(track.instrument);
 
     if (synth) {
@@ -132,6 +191,20 @@ export function updateTrackGain(track) {
 
 export function playNote(track, midi, time, duration) {
     const instrument = INSTRUMENTS[track.instrument];
+
+    if (instrument && isSynthInstrument(instrument)) {
+        playSynthNote(
+            audioContext,
+            getTrackOutput(track),
+            instrument.voice,
+            midi,
+            time,
+            duration
+        );
+
+        return;
+    }
+
     const synth = sf2Synths.get(track.instrument);
 
     if (!instrument || !synth || !connectedSynths.has(track.instrument)) {
@@ -162,5 +235,9 @@ export function stopAllNotes() {
 
     for (const synth of sf2Synths.values()) {
         synth.stopAll(true);
+    }
+
+    if (audioContext) {
+        stopSynthVoices(audioContext.currentTime);
     }
 }
