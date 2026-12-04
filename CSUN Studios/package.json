@@ -7,11 +7,16 @@
     "build": "vite build",
     "preview": "vite preview"
   },
-  "keywords": ["soundfont", "piano-roll", "web-audio"],
+  "keywords": [
+    "soundfont",
+    "piano-roll",
+    "web-audio"
+  ],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "spessasynth_lib": "^4.4.11"
   },
   "devDependencies": {
