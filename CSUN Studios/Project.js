@@ -8,6 +8,9 @@ export const STEPS_PER_BAR = STEPS_PER_BEAT * BEATS_PER_BAR;
 export const MIN_BARS = 1;
 export const MAX_BARS = 8;
 
+export const MIN_BPM = 40;
+export const MAX_BPM = 240;
+
 export const project = {
     bpm: 120,
 
@@ -18,6 +21,18 @@ export const project = {
 };
 
 let nextTrackId = 1;
+
+// Tempo is shared by every track. Safe to change while playing: the
+// transport reads it again for each step it schedules.
+export function setBpm(bpm) {
+    const value = Math.round(Number(bpm));
+
+    if (!Number.isFinite(value)) return project.bpm;
+
+    project.bpm = Math.max(MIN_BPM, Math.min(MAX_BPM, value));
+
+    return project.bpm;
+}
 
 export function getStepDuration() {
     return 60 / project.bpm / STEPS_PER_BEAT; // seconds per step

@@ -55,9 +55,15 @@
             </p>
 
             <div class="playback-buttons">
+                <div class="tempo-control">
+                    <label for="bpmSlider">BPM</label>
+                    <input id="bpmSlider" type="range" min="40" max="240" step="1" value="120" aria-label="Tempo in beats per minute">
+                    <input id="bpmInput" type="number" min="40" max="240" step="1" value="120" aria-label="Tempo number">
+                </div>
                 <button id="playButton" type="button">Play</button>
                 <button id="stopButton" type="button">Stop</button>
                 <button id="clearButton" type="button">Clear Notes</button>
+                <button id="exportButton" type="button">Export MP3</button>
             </div>
         </div>
     </main>
