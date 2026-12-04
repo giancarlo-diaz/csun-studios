@@ -10,6 +10,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -89,6 +90,13 @@ class Project(Base):
         String(10),
         nullable=False,
         default="4/4",
+    )
+
+    # The saved studio (tracks, notes, volumes, bars) stored as JSON.
+    # Empty for old projects that were created before saving existed.
+    data: Mapped[dict | None] = mapped_column(
+        JSONB,
+        nullable=True,
     )
 
     created_at: Mapped[datetime] = mapped_column(
