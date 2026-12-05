@@ -52,7 +52,7 @@ services:
       SITE_ADDRESS: ${SITE_ADDRESS}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./dist:/srv:ro
+      - "./CSUN Studios/dist:/srv:ro"
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
