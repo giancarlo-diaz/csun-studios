@@ -9,5 +9,11 @@ __pycache__/
 .venv/
 venv/
 
-# macOS system files
+# Frontend (Vite): npm install recreates node_modules, npm run build makes dist
+CSUN Studios/node_modules/
+CSUN Studios/dist/
+*.log
+
+# Operating system files
 .DS_Store
+Thumbs.db

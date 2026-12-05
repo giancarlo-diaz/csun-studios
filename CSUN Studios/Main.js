@@ -8,22 +8,25 @@ import {
     clearTrack,
     getBars,
     setBars,
+    setBpm,
     lastBarHasNotes,
-    exportProject,
-    importProject,
+    getSaveData,
+    loadSaveData,
     MIN_BARS,
-    MAX_BARS
+    MAX_BARS,
+    MIN_BPM,
+    MAX_BPM
 } from "./Project.js";
-import { INSTRUMENTS } from "./Instruments.js";
+import { DEFAULT_INSTRUMENT_ID, INSTRUMENTS } from "./Instruments.js";
 import {
     prepareAudio,
-    loadInstrument,
     playNote,
     updateTrackGain,
     getTime
-} from "./audio.js";
+} from "./Audio.js";
 import { startPlayback, stopPlayback, setPlayheadListener } from "./Transport.js";
 import { initPianoRoll } from "./pianoRoll.js";
+import { exportProject, cancelExport, isExporting } from "./Export.js";
 import {
     createProject,
     updateProject,
@@ -41,6 +44,10 @@ const statusMessage = document.getElementById("statusMessage");
 const playButton = document.getElementById("playButton");
 const stopButton = document.getElementById("stopButton");
 const clearButton = document.getElementById("clearButton");
+const exportButton = document.getElementById("exportButton");
+
+const bpmSlider = document.getElementById("bpmSlider");
+const bpmInput = document.getElementById("bpmInput");
 
 const trackSelect = document.getElementById("trackSelect");
 const addTrackButton = document.getElementById("addTrackButton");
@@ -63,7 +70,7 @@ function setStatus(text) {
 }
 
 
-//  editor 
+// ---------- editor ----------
 
 // Preview a note when the user turns a cell on.
 async function previewNote(track, midi) {
@@ -75,7 +82,7 @@ async function previewNote(track, midi) {
     } catch (error) {
         console.error("Could not preview note:", error);
 
-        setStatus("Could not play note. Check the sample file and browser console.");
+        setStatus(`Could not play note: ${error.message}`);
     }
 }
 
@@ -97,7 +104,7 @@ const editor = initPianoRoll({
 setPlayheadListener(editor.setPlayhead);
 
 
-//  track controls 
+// ---------- track controls ----------
 
 let selectedTrack = null;
 
@@ -131,7 +138,7 @@ trackSelect.addEventListener("change", function () {
 
 addTrackButton.addEventListener("click", function () {
 
-    const track = addTrack();
+    const track = addTrack(DEFAULT_INSTRUMENT_ID);
 
     renderTrackOptions();
     selectTrack(track);
@@ -143,10 +150,10 @@ instrumentSelect.addEventListener("change", function () {
 
     selectedTrack.instrument = instrumentSelect.value;
 
-    loadInstrument(selectedTrack.instrument).catch(function (error) {
+    prepareAudio([selectedTrack.instrument]).catch(function (error) {
         console.error("Could not load instrument:", error);
 
-        setStatus("Could not load that instrument.");
+        setStatus(`Could not load instrument: ${error.message}`);
     });
 });
 
@@ -161,7 +168,7 @@ volumeSlider.addEventListener("input", function () {
 });
 
 
-//  loop length 
+// ---------- loop length ----------
 
 function updateBarControls() {
 
@@ -200,7 +207,7 @@ removeBarButton.addEventListener("click", function () {
 });
 
 
-//  transport buttons 
+// ---------- transport buttons ----------
 
 playButton.addEventListener("click", async function () {
 
@@ -212,11 +219,12 @@ playButton.addEventListener("click", async function () {
     } catch (error) {
         console.error("Playback error:", error);
 
-        setStatus("Could not start playback. Check the sample file and browser console.");
+        setStatus(`Could not start playback: ${error.message}`);
     }
 });
 
 stopButton.addEventListener("click", function () {
+    cancelExport();
     stopPlayback();
     setStatus("Playback stopped.");
 });
@@ -229,7 +237,102 @@ clearButton.addEventListener("click", function () {
 });
 
 
-//  saving 
+// ---------- tempo ----------
+
+bpmSlider.min = bpmInput.min = MIN_BPM;
+bpmSlider.max = bpmInput.max = MAX_BPM;
+
+function showBpm() {
+    bpmSlider.value = project.bpm;
+    bpmInput.value = project.bpm;
+}
+
+// The slider updates live, even during playback.
+bpmSlider.addEventListener("input", function () {
+    setBpm(bpmSlider.value);
+    bpmInput.value = project.bpm;
+});
+
+// Typing a number: apply when the box loses focus or Enter is pressed, so
+// half-typed values like "1" do not change the tempo.
+bpmInput.addEventListener("change", function () {
+    setBpm(bpmInput.value);
+    showBpm();
+    setStatus(`Tempo set to ${project.bpm} BPM.`);
+});
+
+bpmSlider.addEventListener("change", function () {
+    setStatus(`Tempo set to ${project.bpm} BPM.`);
+});
+
+
+// ---------- export ----------
+
+const editorAreas = [
+    document.querySelector(".track-controls"),
+    document.querySelector(".piano-roll-panel")
+];
+
+// Locks the editor so the project cannot change while it is recorded.
+function setExportLocked(locked) {
+
+    for (const area of editorAreas) {
+        area.inert = locked;
+    }
+
+    for (const control of [
+        playButton, clearButton, bpmSlider, bpmInput
+    ]) {
+        control.disabled = locked;
+    }
+
+    exportButton.disabled = locked;
+}
+
+exportButton.addEventListener("click", async function () {
+
+    if (isExporting()) return;
+
+    const label = exportButton.textContent;
+
+    stopPlayback();
+    setExportLocked(true);
+    setStatus("Exporting: the project plays once while it is recorded...");
+
+    try {
+        const result = await exportProject({
+            onProgress(fraction) {
+                exportButton.textContent =
+                    `Exporting ${Math.round(fraction * 100)}%`;
+            }
+        });
+
+        if (!result) {
+            setStatus("Export cancelled.");
+
+        } else if (result.format === "mp3") {
+            setStatus("Exported as MP3.");
+
+        } else {
+            setStatus(
+                "MP3 encoder not installed, so the project was saved " +
+                "as WAV instead."
+            );
+        }
+
+    } catch (error) {
+        console.error("Export error:", error);
+
+        setStatus(`Could not export: ${error.message}`);
+
+    } finally {
+        exportButton.textContent = label;
+        setExportLocked(false);
+    }
+});
+
+
+// ---------- saving ----------
 
 // null until this studio has been saved once. After that it holds the
 // project's id in the database and the next save updates it
@@ -301,7 +404,7 @@ saveButton.addEventListener("click", async function () {
     const payload = {
         title,
         bpm: project.bpm,
-        data: exportProject()
+        data: getSaveData()
     };
 
     // Stop a double click from saving twice.
@@ -347,7 +450,7 @@ openButton.addEventListener("click", async function () {
         stopPlayback();
 
         // Throws if the saved data is missing or broken before screen changes
-        importProject(saved.data);
+        loadSaveData(saved.data);
 
         // Volume nodes are cached per track id, so push the loaded
         // volume and mute settings into them, this ensures the volume doesn't mismatch
@@ -358,6 +461,9 @@ openButton.addEventListener("click", async function () {
         renderTrackOptions();
         selectTrack(project.tracks[0]);
         updateBarControls();
+
+        // The tempo controls only show project.bpm, so move them to the loaded tempo
+        showBpm();
 
         // Only the owner can update a project, admins open their own copy of it
         const isMine = saved.owner_id === currentUser.id;
@@ -378,18 +484,14 @@ openButton.addEventListener("click", async function () {
 });
 
 
-//  start 
+// ---------- start ----------
 
-const firstTrack = addTrack("piano");
+const firstTrack = addTrack(DEFAULT_INSTRUMENT_ID);
 
 renderTrackOptions();
 selectTrack(firstTrack);
 updateBarControls();
-
-// Start downloading the piano sample right away.
-loadInstrument("piano").catch(function (error) {
-    console.error("Audio preload failed:", error);
-});
+showBpm();
 
 // Load who is logged in and their saved projects. If this fails the
 // studio still works; only the dropdown stays empty.

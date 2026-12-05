@@ -62,7 +62,30 @@ button:focus-visible {
 
 .playback-buttons {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
+}
+
+.tempo-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 8px;
+    font-weight: 700;
+}
+
+.tempo-control input[type="range"] {
+    width: 140px;
+    accent-color: var(--csun-red);
+}
+
+.tempo-control input[type="number"] {
+    width: 64px;
+    padding: 6px 8px;
+    border: 1px solid #b1b1b6;
+    border-radius: 6px;
+    font: inherit;
 }
 
 #playButton,
@@ -329,6 +352,27 @@ button:focus-visible {
 
 #clearButton:hover {
     background: var(--csun-red-dark);
+}
+
+#exportButton {
+    flex: 0 0 auto;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: #2b5aa0;
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#exportButton:hover {
+    background: #1f4580;
+}
+
+.playback-buttons button:disabled,
+.tempo-control input:disabled {
+    opacity: 0.4;
+    cursor: default;
 }
 
 @media (max-width: 600px) {
