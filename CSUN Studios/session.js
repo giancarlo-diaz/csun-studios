@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:8000";
+import { API_BASE_URL } from "./config.js";
 
 function redirectToLogin() {
     sessionStorage.removeItem("access_token");

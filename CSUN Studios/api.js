@@ -1,7 +1,7 @@
 // Talks to the backend's /projects routes. Every request sends the login
 // token, so the server knows which user is saving.
 
-const API_BASE_URL = "http://localhost:8000";
+import { API_BASE_URL } from "./config.js";
 
 async function request(path, options) {
 
