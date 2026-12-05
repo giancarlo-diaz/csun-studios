@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CSUN Studios - Piano Roll</title>
     <link rel="stylesheet" href="style.css">
-    <script type="module" src="session.js"></script>
+    <script type="module" src="./session.js"></script>
 </head>
 <body hidden>
     <main class="page-shell">
-        <a href="../index.html" class="back-button">
+        <a href="./Landing page/index.html" class="back-button">
             Back to main page
         </a>
 
@@ -49,8 +49,6 @@
             <button id="openButton" type="button">Open</button>
         </div>
 
-        <!-- save track button-->
-
         <section class="piano-roll-panel" aria-label="Piano roll editor">
             <div
                 class="piano-roll-scroll"
@@ -68,9 +66,15 @@
             </p>
 
             <div class="playback-buttons">
+                <div class="tempo-control">
+                    <label for="bpmSlider">BPM</label>
+                    <input id="bpmSlider" type="range" min="40" max="240" step="1" value="120" aria-label="Tempo in beats per minute">
+                    <input id="bpmInput" type="number" min="40" max="240" step="1" value="120" aria-label="Tempo number">
+                </div>
                 <button id="playButton" type="button">Play</button>
                 <button id="stopButton" type="button">Stop</button>
                 <button id="clearButton" type="button">Clear Notes</button>
+                <button id="exportButton" type="button">Export MP3</button>
             </div>
         </div>
     </main>

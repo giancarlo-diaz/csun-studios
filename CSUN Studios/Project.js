@@ -1,12 +1,17 @@
 // The project model: plain data only. No DOM, no audio.
 // The editor, transport and audio engine all read from here.
 
+import { DEFAULT_INSTRUMENT_ID, INSTRUMENTS } from "./Instruments.js";
+
 export const STEPS_PER_BEAT = 4;
 export const BEATS_PER_BAR = 4;
 export const STEPS_PER_BAR = STEPS_PER_BEAT * BEATS_PER_BAR;
 
 export const MIN_BARS = 1;
 export const MAX_BARS = 8;
+
+export const MIN_BPM = 40;
+export const MAX_BPM = 240;
 
 export const project = {
     bpm: 120,
@@ -19,11 +24,23 @@ export const project = {
 
 let nextTrackId = 1;
 
+// Tempo is shared by every track. Safe to change while playing: the
+// transport reads it again for each step it schedules.
+export function setBpm(bpm) {
+    const value = Math.round(Number(bpm));
+
+    if (!Number.isFinite(value)) return project.bpm;
+
+    project.bpm = Math.max(MIN_BPM, Math.min(MAX_BPM, value));
+
+    return project.bpm;
+}
+
 export function getStepDuration() {
     return 60 / project.bpm / STEPS_PER_BEAT; // seconds per step
 }
 
-export function addTrack(instrument = "piano") {
+export function addTrack(instrument) {
 
     const id = nextTrackId++;
 
@@ -88,9 +105,9 @@ export function lastBarHasNotes() {
     });
 }
 
-// JSON has no Set type, so each step's notes are copied into an array.
-// This returns plain data that is safe to send to the server.
-export function exportProject() {
+// Saving: turns the project into plain JSON for the database.
+// JSON has no Set, so each step's notes become an array.
+export function getSaveData() {
     return {
         bpm: project.bpm,
         totalSteps: project.totalSteps,
@@ -109,10 +126,10 @@ export function exportProject() {
     };
 }
 
-// Replaces the open project with one that was loaded from the server.
-// Throws if the saved data doesn't look right, so a bad save can't
-// leave the editor half loaded.
-export function importProject(saved) {
+// Opening: replaces the project with one loaded from the server.
+// Throws if the data doesn't look right, so a bad save can't leave
+// the editor half loaded.
+export function loadSaveData(saved) {
 
     const validLength = saved &&
         Number.isInteger(saved.totalSteps) &&
@@ -132,15 +149,20 @@ export function importProject(saved) {
         throw new Error("Saved project data is not valid.");
     }
 
-    project.bpm = saved.bpm;
+    setBpm(saved.bpm);
     project.totalSteps = saved.totalSteps;
 
-    // Turn each step's array back into a Set.
     project.tracks = saved.tracks.map(function (track) {
         return {
             id: track.id,
             name: track.name,
-            instrument: track.instrument,
+
+            // Saves from the old studio used instruments that no longer
+            // exist (like "piano"), so those fall back to the default.
+            instrument: Object.hasOwn(INSTRUMENTS, track.instrument)
+                ? track.instrument
+                : DEFAULT_INSTRUMENT_ID,
+
             volume: track.volume,
             muted: track.muted,
             steps: track.steps.map(function (notes) {
