@@ -100,7 +100,7 @@ loginForm.addEventListener("submit", async (event) => {
 
         showMessage(loginForm, "Login successful.");
 
-        window.location.href = "studio/index.html";
+        window.location.href = "index.html";
 
     } catch (error) {
         showMessage(loginForm, error.message, true);
