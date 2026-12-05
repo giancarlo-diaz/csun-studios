@@ -1,0 +1,65 @@
+# Production-style compose file for the demo server.
+# Run with:  docker compose -f compose.prod.yaml up -d --build
+#
+# Differences from the development compose.yaml:
+#  - the database and API are NOT published to the internet
+#  - the API runs without --reload and without the source-code volume
+#  - Caddy serves the built frontend and forwards /api/* to the API, with HTTPS
+#  - every service restarts automatically
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: csun_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: csun_studios
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U csun_user -d csun_studios"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    # One worker on purpose: it keeps startup (table creation) race-free,
+    # and is plenty for a class demo.
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+    environment:
+      DATABASE_URL: postgresql+psycopg2://csun_user:${POSTGRES_PASSWORD}@db:5432/csun_studios
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - "./CSUN Studios/dist:/srv:ro"
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

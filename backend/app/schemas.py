@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -16,6 +18,29 @@ class ProjectResponse(BaseModel):
     title: str
     bpm: int
     time_signature: str
+
+
+# What the browser sends when it saves. There is no owner_id on purpose:
+# the owner always comes from the login token.
+class ProjectSave(BaseModel):
+    title: str = Field(min_length=1, max_length=255)
+    bpm: int = Field(default=120, ge=40, le=240)
+    data: dict
+
+
+# One row in the saved-projects list. No studio data, so the list stays small.
+class ProjectSummary(BaseModel):
+    id: int
+    owner_id: int
+    owner_email: str
+    title: str
+    bpm: int
+    updated_at: datetime
+
+
+# A single opened project, including the saved studio JSON.
+class ProjectDetail(ProjectSummary):
+    data: dict | None
 
 
 class UserCreate(BaseModel):

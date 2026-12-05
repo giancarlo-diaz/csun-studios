@@ -1,0 +1,285 @@
+
+/* 1. Shared design settings */
+:root {
+    --red: #c8102e;
+    --dark-red: #a50d25;
+    --text: #242424;
+    --muted: #666666;
+    --background: #ffffff;
+    --light-gray: #f7f7f8;
+    --border: #e8e8e8;
+}
+
+/* 2. Make sizing predictable */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--text);
+    background: var(--background);
+    line-height: 1.6;
+}
+
+/* 3. Navigation bar */
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 8%;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.logo-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    background: var(--red);
+    color: white;
+    border-radius: 10px;
+    font-size: 0.9rem;
+}
+
+.navbar nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.navbar nav a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+
+.navbar nav a:hover {
+    color: var(--red);
+}
+
+.navbar nav .nav-button {
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--red);
+    color: white;
+}
+
+/* 4. Reusable button style */
+.primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 8px;
+    background: var(--red);
+    color: white;
+    text-decoration: none;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.primary-button:hover {
+    background: var(--dark-red);
+    transform: translateY(-2px);
+}
+
+.primary-button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #ef9baa;
+    outline-offset: 3px;
+}
+
+/* 5. Hero / introduction */
+.hero {
+    padding: 100px 20px 90px;
+    text-align: center;
+    background:
+        radial-gradient(
+            ellipse at top,
+            #fff0f2 0%,
+            #ffffff 65%
+        );
+}
+
+.eyebrow {
+    color: var(--red);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    margin: 18px 0;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    line-height: 1.12;
+    letter-spacing: -2px;
+}
+
+.hero h1 span {
+    color: var(--red);
+}
+
+.hero-description {
+    max-width: 600px;
+    margin: 0 auto 28px;
+    color: var(--muted);
+    font-size: 1.1rem;
+}
+
+.small-note {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* 6. Feature section */
+.features {
+    padding: 80px 8%;
+    background: var(--light-gray);
+}
+
+.section-heading {
+    max-width: 650px;
+    margin: 0 auto 38px;
+    text-align: center;
+}
+
+.section-heading h2,
+.studio-cta h2 {
+    margin: 10px 0;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    line-height: 1.2;
+}
+
+.section-heading > p:last-child {
+    color: var(--muted);
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.feature-card {
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: white;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 28px rgb(0 0 0 / 6%);
+}
+
+.feature-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #fff0f2;
+    color: var(--red);
+    font-size: 1.6rem;
+}
+
+.feature-card h3 {
+    margin-bottom: 8px;
+}
+
+.feature-card p {
+    margin-bottom: 0;
+    color: var(--muted);
+}
+
+/* 7. Final call to action */
+.studio-cta {
+    padding: 85px 20px;
+    text-align: center;
+}
+
+.studio-cta > p:not(.eyebrow):not(.status-message) {
+    max-width: 580px;
+    margin: 16px auto 26px;
+    color: var(--muted);
+}
+
+.status-message {
+    min-height: 24px;
+    color: var(--red);
+    font-weight: 700;
+}
+
+/* 8. Footer */
+footer {
+    padding: 32px 8%;
+    border-top: 1px solid var(--border);
+    text-align: center;
+}
+
+.footer-logo {
+    justify-content: center;
+}
+
+footer p {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+footer .copyright {
+    font-size: 0.8rem;
+}
+
+/* 9. Adapt the layout to smaller screens */
+@media (max-width: 700px) {
+    .navbar {
+        padding: 16px 5%;
+        flex-wrap: wrap;
+    }
+
+    .navbar nav {
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .features {
+        padding: 60px 5%;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 75px 20px;
+    }
+
+    .hero h1 {
+        letter-spacing: -1px;
+    }
+}

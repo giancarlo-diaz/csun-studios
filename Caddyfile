@@ -1,0 +1,20 @@
+# SITE_ADDRESS comes from .env, e.g. csun-studios.eastus.cloudapp.azure.com
+# Caddy gets and renews an HTTPS certificate for it automatically.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# /api/auth/login on the website -> /auth/login on the backend
+	handle_path /api/* {
+		reverse_proxy backend:8000
+	}
+
+	# Big files that rarely change: let browsers keep them for a day.
+	@audio path /SoundFontInstruments/* /spessasynth_processor.min.js
+	header @audio Cache-Control "public, max-age=86400"
+
+	# Everything else is the built frontend (the dist folder).
+	handle {
+		root * /srv
+		file_server
+	}
+}
