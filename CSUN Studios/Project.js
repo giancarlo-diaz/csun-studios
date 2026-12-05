@@ -1,6 +1,8 @@
 // The project model: plain data only. No DOM, no audio.
 // The editor, transport and audio engine all read from here.
 
+import { DEFAULT_INSTRUMENT_ID, INSTRUMENTS } from "./Instruments.js";
+
 export const STEPS_PER_BEAT = 4;
 export const BEATS_PER_BAR = 4;
 export const STEPS_PER_BAR = STEPS_PER_BEAT * BEATS_PER_BAR;
@@ -101,4 +103,76 @@ export function lastBarHasNotes() {
             return notes.size > 0;
         });
     });
+}
+
+// Saving: turns the project into plain JSON for the database.
+// JSON has no Set, so each step's notes become an array.
+export function getSaveData() {
+    return {
+        bpm: project.bpm,
+        totalSteps: project.totalSteps,
+        tracks: project.tracks.map(function (track) {
+            return {
+                id: track.id,
+                name: track.name,
+                instrument: track.instrument,
+                volume: track.volume,
+                muted: track.muted,
+                steps: track.steps.map(function (notes) {
+                    return [...notes];
+                })
+            };
+        })
+    };
+}
+
+// Opening: replaces the project with one loaded from the server.
+// Throws if the data doesn't look right, so a bad save can't leave
+// the editor half loaded.
+export function loadSaveData(saved) {
+
+    const validLength = saved &&
+        Number.isInteger(saved.totalSteps) &&
+        saved.totalSteps % STEPS_PER_BAR === 0 &&
+        saved.totalSteps >= MIN_BARS * STEPS_PER_BAR &&
+        saved.totalSteps <= MAX_BARS * STEPS_PER_BAR;
+
+    const validTracks = saved &&
+        Array.isArray(saved.tracks) &&
+        saved.tracks.length > 0 &&
+        saved.tracks.every(function (track) {
+            return Array.isArray(track.steps) &&
+                track.steps.length === saved.totalSteps;
+        });
+
+    if (!validLength || !validTracks) {
+        throw new Error("Saved project data is not valid.");
+    }
+
+    setBpm(saved.bpm);
+    project.totalSteps = saved.totalSteps;
+
+    project.tracks = saved.tracks.map(function (track) {
+        return {
+            id: track.id,
+            name: track.name,
+
+            // Saves from the old studio used instruments that no longer
+            // exist (like "piano"), so those fall back to the default.
+            instrument: Object.hasOwn(INSTRUMENTS, track.instrument)
+                ? track.instrument
+                : DEFAULT_INSTRUMENT_ID,
+
+            volume: track.volume,
+            muted: track.muted,
+            steps: track.steps.map(function (notes) {
+                return new Set(notes);
+            })
+        };
+    });
+
+    // New tracks must not reuse an id that was just loaded.
+    nextTrackId = Math.max(...project.tracks.map(function (track) {
+        return track.id;
+    })) + 1;
 }
