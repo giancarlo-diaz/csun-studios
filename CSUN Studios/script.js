@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:8000";
+import { API_BASE_URL } from "./config.js";
 
 const container = document.querySelector(".container");
 const registerBtn = document.querySelector(".register-btn");
