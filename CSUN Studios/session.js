@@ -2,7 +2,7 @@ const API_BASE_URL = "http://localhost:8000";
 
 function redirectToLogin() {
     sessionStorage.removeItem("access_token");
-    window.location.replace("../login.html");
+    window.location.replace("login.html");
 }
 
 async function hasValidSession() {
