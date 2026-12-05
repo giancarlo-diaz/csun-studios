@@ -10,6 +10,8 @@ import {
     setBars,
     setBpm,
     lastBarHasNotes,
+    getSaveData,
+    loadSaveData,
     MIN_BARS,
     MAX_BARS,
     MIN_BPM,
@@ -25,6 +27,13 @@ import {
 import { startPlayback, stopPlayback, setPlayheadListener } from "./Transport.js";
 import { initPianoRoll } from "./pianoRoll.js";
 import { exportProject, cancelExport, isExporting } from "./Export.js";
+import {
+    createProject,
+    updateProject,
+    getCurrentUser,
+    listProjects,
+    getProject
+} from "./api.js";
 
 const PREVIEW_DURATION = 0.25;
 
@@ -49,6 +58,12 @@ const volumeSlider = document.getElementById("volumeSlider");
 const addBarButton = document.getElementById("addBarButton");
 const removeBarButton = document.getElementById("removeBarButton");
 const barCount = document.getElementById("barCount");
+
+const projectTitle = document.getElementById("projectTitle");
+const saveButton = document.getElementById("saveButton");
+const projectSelect = document.getElementById("projectSelect");
+const openButton = document.getElementById("openButton");
+// Setting up ui for saving projects
 
 function setStatus(text) {
     statusMessage.textContent = text;
@@ -317,6 +332,158 @@ exportButton.addEventListener("click", async function () {
 });
 
 
+// ---------- saving ----------
+
+// null until this studio has been saved once. After that it holds the
+// project's id in the database and the next save updates it
+let openProjectId = null;
+
+// fills in following -> /auth/me (id, email, role).
+let currentUser = null;
+
+// Titles of user's own projects this is used to pick copy names
+let myTitles = new Set();
+
+// "userTest" -> "userTest (copyn) n is a while and is used so copies don't stack up
+function copyTitle(title) {
+
+    const base = title.replace(/ \(copy( \d+)?\)$/, "");
+
+    let name = `${base} (copy)`;
+    let n = 2;
+
+    while (myTitles.has(name)) {
+        name = `${base} (copy ${n})`;
+        n++;
+    }
+
+    // backend caps at 255 characters
+    return name.slice(0, 255);
+}
+
+// Fills the dropdown with saved projects, admins may view too so corresponding user email is attatched
+async function refreshProjectList() {
+
+    const projects = await listProjects();
+
+    myTitles = new Set(
+        projects
+            .filter(function (saved) {
+                return saved.owner_id === currentUser.id;
+            })
+            .map(function (saved) {
+                return saved.title;
+            })
+    );
+
+    projectSelect.replaceChildren(
+        new Option("Saved projects…", ""),
+        ...projects.map(function (saved) {
+            const label = saved.owner_id === currentUser.id
+                ? saved.title
+                : `${saved.title} — ${saved.owner_email}`;
+
+            return new Option(label, saved.id);
+        })
+    );
+
+    if (openProjectId !== null) {
+        projectSelect.value = openProjectId;
+    }
+}
+
+saveButton.addEventListener("click", async function () {
+
+    const title = projectTitle.value.trim();
+
+    if (!title) {
+        setStatus("Enter a project name first.");
+        return;
+    }
+
+    const payload = {
+        title,
+        bpm: project.bpm,
+        data: getSaveData()
+    };
+
+    // Stop a double click from saving twice.
+    saveButton.disabled = true;
+
+    try {
+        const saved = openProjectId === null
+            ? await createProject(payload)
+            : await updateProject(openProjectId, payload);
+
+        openProjectId = saved.id;
+
+        setStatus(`Saved "${saved.title}".`);
+
+    } catch (error) {
+        console.error("Save failed:", error);
+
+        setStatus(`Could not save: ${error.message}`);
+        return;
+
+    } finally {
+        saveButton.disabled = false;
+    }
+
+    // The save worked, if the refresh doesn't return anything its not failed just nothing new saved
+    refreshProjectList().catch(function (error) {
+        console.error("Could not refresh project list:", error);
+    });
+});
+
+openButton.addEventListener("click", async function () {
+
+    const id = Number(projectSelect.value);
+
+    if (!id) {
+        setStatus("Choose a saved project first.");
+        return;
+    }
+
+    try {
+        const saved = await getProject(id);
+
+        stopPlayback();
+
+        // Throws if the saved data is missing or broken before screen changes
+        loadSaveData(saved.data);
+
+        // Volume nodes are cached per track id, so push the loaded
+        // volume and mute settings into them, this ensures the volume doesn't mismatch
+        project.tracks.forEach(updateTrackGain);
+
+        // resizes the grid first, then draw the saved track's notes
+        editor.syncLength();
+        renderTrackOptions();
+        selectTrack(project.tracks[0]);
+        updateBarControls();
+
+        // The tempo controls only show project.bpm, so move them to the loaded tempo
+        showBpm();
+
+        // Only the owner can update a project, admins open their own copy of it
+        const isMine = saved.owner_id === currentUser.id;
+
+        projectTitle.value = isMine ? saved.title : copyTitle(saved.title);
+
+        openProjectId = isMine ? saved.id : null;
+
+        setStatus(isMine
+            ? `Opened "${saved.title}".`
+            : `Viewing "${saved.title}" by ${saved.owner_email}. Saving makes your own copy.`);
+
+    } catch (error) {
+        console.error("Open failed:", error);
+
+        setStatus(`Could not open: ${error.message}`);
+    }
+});
+
+
 // ---------- start ----------
 
 const firstTrack = addTrack(DEFAULT_INSTRUMENT_ID);
@@ -325,3 +492,15 @@ renderTrackOptions();
 selectTrack(firstTrack);
 updateBarControls();
 showBpm();
+
+// Load who is logged in and their saved projects. If this fails the
+// studio still works; only the dropdown stays empty.
+try {
+    currentUser = await getCurrentUser();
+    await refreshProjectList();
+
+} catch (error) {
+    console.error("Could not load saved projects:", error);
+
+    setStatus("Could not load saved projects.");
+}
