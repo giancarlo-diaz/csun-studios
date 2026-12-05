@@ -398,7 +398,8 @@ button:focus-visible {
     margin-bottom: 12px;
 }
 
-.track-controls select {
+.track-controls select,
+.track-controls input[type="text"] {
     padding: 8px 12px;
     border: 1px solid #b1b1b6;
     border-radius: 6px;
@@ -411,7 +412,9 @@ button:focus-visible {
     gap: 6px;
 }
 
-#addTrackButton {
+#addTrackButton,
+#saveButton,
+#openButton {
     padding: 10px 16px;
     border: 0;
     border-radius: 6px;
