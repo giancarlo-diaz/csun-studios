@@ -8,6 +8,7 @@
     <script type="module" src="./session.js"></script>
 </head>
 <body hidden>
+
     <main class="page-shell">
         <a href="./Landing page/index.html" class="back-button">
             Back to main page
@@ -18,6 +19,8 @@
             <h2>Piano Roll</h2>
         </header>
 
+        <button id="theme-switch">Switch theme</button>
+        
         <div class="track-controls">
             <select id="trackSelect" aria-label="Track"></select>
             <button id="addTrackButton" type="button">+ Track</button>
@@ -78,5 +81,25 @@
             </div>
         </div>
     </main>
+    <script>
+
+let darkmode = localStorage.getItem('darkmode')
+const themeSwitch = document.getElementById('theme-switch')
+const enableDarkmode = () => {
+    document.body.classList.add('darkmode')
+    localStorage.setItem('darkmode', 'active')
+}
+const disableDarkmode = () => {
+    document.body.classList.remove('darkmode')
+    localStorage.setItem('darkmode', null)
+}
+if (darkmode === "active") enableDarkmode()
+
+themeSwitch.addEventListener("click", () => {
+    darkmode = localStorage.getItem('darkmode')
+    darkmode !== "active" ? enableDarkmode() : disableDarkmode()
+})
+</script>
+
 </body>
 </html>
