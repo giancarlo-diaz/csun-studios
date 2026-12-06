@@ -1,0 +1,19 @@
+# Python-generated files
+__pycache__/
+*.py[cod]
+
+# Local environment variables and secrets
+.env
+
+# Python virtual environments
+.venv/
+venv/
+
+# Frontend (Vite): npm install recreates node_modules, npm run build makes dist
+CSUN Studios/node_modules/
+CSUN Studios/dist/
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db

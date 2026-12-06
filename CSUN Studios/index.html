@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSUN Studios - Piano Roll</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="./session.js"></script>
+</head>
+<body hidden>
+
+    <main class="page-shell">
+        <a href="./Landing page/index.html" class="back-button">
+            Back to main page
+        </a>
+
+        <header class="page-header">
+            <h1>CSUN Studios</h1>
+            <h2>Piano Roll</h2>
+        </header>
+
+        <button id="theme-switch">Switch theme</button>
+        
+        <div class="track-controls">
+            <select id="trackSelect" aria-label="Track"></select>
+            <button id="addTrackButton" type="button">+ Track</button>
+            <select id="instrumentSelect" aria-label="Instrument"></select>
+            <label>
+                <input id="muteCheckbox" type="checkbox">
+                Mute
+            </label>
+            <label>
+                Volume
+                <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8">
+            </label>
+
+            <div class="length-controls">
+                <button id="removeBarButton" type="button">&minus; Bar</button>
+                <span id="barCount" aria-live="polite">1 bar</span>
+                <button id="addBarButton" type="button">+ Bar</button>
+            </div>
+        </div>
+
+        <div class="track-controls">
+            <input id="projectTitle" type="text" maxlength="255"
+                   placeholder="Project name" aria-label="Project name">
+            <button id="saveButton" type="button">Save</button>
+
+            <select id="projectSelect" aria-label="Saved projects">
+                <option value="">Saved projects…</option>
+            </select>
+            <button id="openButton" type="button">Open</button>
+        </div>
+
+        <section class="piano-roll-panel" aria-label="Piano roll editor">
+            <div
+                class="piano-roll-scroll"
+                role="region"
+                aria-label="Scrollable piano roll grid"
+                tabindex="0"
+            >
+                <div id="pianoRoll" aria-label="Note grid"></div>
+            </div>
+        </section>
+
+        <div class="grid-controls">
+            <p id="statusMessage" aria-live="polite">
+                Click a cell to add a note.
+            </p>
+
+            <div class="playback-buttons">
+                <div class="tempo-control">
+                    <label for="bpmSlider">BPM</label>
+                    <input id="bpmSlider" type="range" min="40" max="240" step="1" value="120" aria-label="Tempo in beats per minute">
+                    <input id="bpmInput" type="number" min="40" max="240" step="1" value="120" aria-label="Tempo number">
+                </div>
+                <button id="playButton" type="button">Play</button>
+                <button id="stopButton" type="button">Stop</button>
+                <button id="clearButton" type="button">Clear Notes</button>
+                <button id="exportButton" type="button">Export MP3</button>
+            </div>
+        </div>
+    </main>
+    <script>
+
+let darkmode = localStorage.getItem('darkmode')
+const themeSwitch = document.getElementById('theme-switch')
+const enableDarkmode = () => {
+    document.body.classList.add('darkmode')
+    localStorage.setItem('darkmode', 'active')
+}
+const disableDarkmode = () => {
+    document.body.classList.remove('darkmode')
+    localStorage.setItem('darkmode', null)
+}
+if (darkmode === "active") enableDarkmode()
+
+themeSwitch.addEventListener("click", () => {
+    darkmode = localStorage.getItem('darkmode')
+    darkmode !== "active" ? enableDarkmode() : disableDarkmode()
+})
+</script>
+
+</body>
+</html>

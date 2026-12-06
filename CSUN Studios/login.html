@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login/Signup Page</title>
+    <!-- Basic Icons -->
+<link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+<!-- Filled Icons -->
+<link href="https://cdn.boxicons.com/3.0.8/fonts/filled/boxicons-filled.min.css" rel="stylesheet">
+<!-- Brand Icons -->
+<link href="https://cdn.boxicons.com/3.0.8/fonts/brands/boxicons-brands.min.css" rel="stylesheet">
+    <link rel = "stylesheet" href="loginStyle.css">
+</head>
+
+<body>
+
+    <!--CSUN logo-->
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730.34 188.62" width="300" height="77.5"><defs><style>svg{transform: translate(0px, 0px)}.cls-1{mix-blend-mode:multiply;}.cls-2{fill:#ce0e2d;stroke-width:0px;}.cls-3{isolation:isolate;}</style></defs><g class="cls-3"><g id="Layer_1"><g class="cls-1"><path class="cls-2" d="M629.18,6.62v9.89c25.39,2.94,31.01,12.29,31.01,37.15v78.16h-1.33L563.7,6.62h-124.61v9.89c25.39,2.94,31,12.29,31,37.15v66.55c0,20.05-4.01,29.94-12.83,39.03-7.48,7.48-17.64,11.49-30.74,11.49-28.6,0-46.24-13.36-46.24-44.64V28.27c0-8.82,4.81-10.69,23.25-11.49V6.62h-85.63c-10.01,0-12.69,0-22.7,0-5.49,0-16.81.03-22.25-.81-5.56-.86-12.12-3.31-17.62-4.34-6.11-1.14-12.35-1.48-18.56-1.48-34.41,0-57.67,24.56-57.67,58.24s26.73,43.3,53.72,51.85c30.74,10.16,42.5,17.11,42.5,35.55,0,14.17-9.62,29.94-32.88,29.94s-38.71-13.56-52.35-43.76h-13.14v55.25h11.35l8.96-8.02c10.42,5.07,26.99,8.02,41.43,8.02,45.17,0,62.81-30.2,62.81-59.87,0-33.15-26.19-43.57-50.78-51.58-29.4-9.35-42.5-15.24-42.5-33.41s12.02-28.07,28.33-28.07c19.51,0,35.87,6.74,44.61,31.58h11.23v-4.88c0-13.02,9.86-23.85,25.49-23.85s25.49,10.83,25.49,23.85v86.59c0,39.29,27.26,59.34,72.17,59.34s68.16-25.93,68.16-60.41V40.85c0-13.02,9.79-23.95,25.42-23.95s25.42,10.93,25.42,23.95v94.34c0,25.39-3.48,33.94-27.26,37.42v9.89h69.23v-9.89c-25.66-3.21-28.87-12.29-28.87-37.42V45.7l.98.03,107.13,141.34h17.52V53.66c0-24.86,1.87-33.68,25.66-37.15V6.62h-69.76Z"/><path class="cls-2" d="M98.28,170.38c-28.27,0-57.62-25.58-57.62-78.89S64.89,12.87,92.36,12.87c23.42,0,41.19,19.66,51.96,52.24h12.12V1.29h-10.77l-7.81,11.58c-11.04-6.19-27.73-11.58-44.7-11.58C40.39,1.29,0,41.41,0,95.79s32.58,91.28,88.58,91.28c38.5,0,62.48-21.35,75.12-50.4l-10.23-4.85c-12.66,25.58-30.16,38.56-55.2,38.56Z"/></g> <path class="cls-2" d="M703.35,175.09c0-7.74,5.85-13.4,13.47-13.4s13.52,5.67,13.52,13.4-5.85,13.52-13.52,13.52-13.47-5.79-13.47-13.52ZM728.33,175.09c0-6.95-4.51-11.7-11.52-11.7s-11.45,4.75-11.45,11.7,4.57,11.82,11.45,11.82,11.52-4.81,11.52-11.82ZM714.99,180.46h2.19v1.4h-6.82v-1.4h2.19v-11.03h-2.19v-1.46h7.06c4.21,0,5.42,1.89,5.42,3.66,0,1.46-1.09,2.99-3.96,3.35v.18c2.32.37,3.11,1.46,3.29,2.99l.12,1.4c.06.79.24,1.03.61,1.03s.67-.24.97-1.1l.97.37c-.43,1.34-1.22,2.31-2.56,2.31-1.52,0-2.44-.79-2.56-2.86l-.06-1.34c-.06-1.46-.61-2.19-2.44-2.19h-2.25v4.69ZM717.18,174.42c1.95,0,2.92-.91,2.92-2.62,0-1.58-.85-2.38-2.74-2.38h-2.38v5h2.19Z"/></g></g></svg>
+
+    <div class="loader">
+        <span class="stroke"></span>
+        <span class="stroke"></span>
+        <span class="stroke"></span>
+        <span class="stroke"></span>
+        <span class="stroke"></span>
+        <span class="stroke"></span>
+        <span class="stroke"></span>
+    </div>
+
+
+    <div class="container">
+        <div class="form-box login">
+            <form action="">
+                <h1>Login</h1>
+                <!--Username-->
+                <div class="input-box">
+                    <input type = "email" placeholder="Email" required>
+                    <i class="bx bx-user-circle" ></i>
+                </div>
+                <!--Password-->
+                <div class="input-box">
+                    <input type = "password" placeholder="Password" required>
+                    <i class="bx bx-lock-keyhole" ></i>
+                </div>
+                <div class="forgot-link">
+                    <a href="#">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+        </div>
+
+        <div class="form-box register">
+            <form action="">
+                <h1>Register</h1>
+
+                <div class="input-box">
+                    <input type = "email" placeholder="Email" required>
+                    <i class="bx bx-envelope" ></i>
+                </div>
+                
+                <div class="input-box">
+                    <input type = "password" placeholder="Password" required>
+                    <i class="bx bx-lock-keyhole" ></i>
+                </div>
+                <button type="submit" class="btn">Register</button>
+            </form>
+        </div>
+
+        <div class="toggle-box">
+            <div class="toggle-panel toggle-left">
+                <h1>Welcome to CSUN Studios!</h1>
+                <p>Don't have an account?</p>
+                <button class="btn register-btn">Register</button>
+            </div>
+            <div class="toggle-panel toggle-right">
+                <h1>Welcome back!</h1>
+                <p>Already have an account?</p>
+                <button class="btn login-btn">Login</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
