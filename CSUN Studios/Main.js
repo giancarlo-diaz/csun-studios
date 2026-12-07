@@ -9,6 +9,7 @@ import {
     getBars,
     setBars,
     setBpm,
+    setTrackPan,
     lastBarHasNotes,
     getSaveData,
     loadSaveData,
@@ -22,10 +23,11 @@ import {
     INSTRUMENT_ORDER,
     INSTRUMENTS
 } from "./Instruments.js";
+import { formatTrackPan } from "./Mixer.js";
 import {
     prepareAudio,
     playNote,
-    updateTrackGain,
+    updateTrackMix,
     getTime
 } from "./Audio.js";
 import { startPlayback, stopPlayback, setPlayheadListener } from "./Transport.js";
@@ -58,6 +60,8 @@ const addTrackButton = document.getElementById("addTrackButton");
 const instrumentSelect = document.getElementById("instrumentSelect");
 const muteCheckbox = document.getElementById("muteCheckbox");
 const volumeSlider = document.getElementById("volumeSlider");
+const panSlider = document.getElementById("panSlider");
+const panValue = document.getElementById("panValue");
 
 const addBarButton = document.getElementById("addBarButton");
 const removeBarButton = document.getElementById("removeBarButton");
@@ -132,6 +136,21 @@ function renderTrackOptions() {
     );
 }
 
+function showTrackPan(track) {
+    const pan = setTrackPan(track, track.pan);
+    const position = pan + 50;
+    const fillStart = Math.min(50, position);
+    const fillEnd = Math.max(50, position);
+    const label = formatTrackPan(pan);
+
+    panSlider.value = pan;
+    panSlider.style.setProperty("--pan-fill-start", `${fillStart}%`);
+    panSlider.style.setProperty("--pan-fill-end", `${fillEnd}%`);
+    panSlider.setAttribute("aria-valuetext", label);
+    panValue.value = label;
+    panValue.textContent = label;
+}
+
 function selectTrack(track) {
 
     selectedTrack = track;
@@ -140,6 +159,7 @@ function selectTrack(track) {
     instrumentSelect.value = track.instrument;
     muteCheckbox.checked = track.muted;
     volumeSlider.value = track.volume;
+    showTrackPan(track);
 
     editor.showTrack(track);
 }
@@ -160,23 +180,41 @@ addTrackButton.addEventListener("click", function () {
 
 instrumentSelect.addEventListener("change", function () {
 
-    selectedTrack.instrument = instrumentSelect.value;
+    const track = selectedTrack;
 
-    prepareAudio([selectedTrack.instrument]).catch(function (error) {
-        console.error("Could not load instrument:", error);
+    track.instrument = instrumentSelect.value;
 
-        setStatus(`Could not load instrument: ${error.message}`);
-    });
+    prepareAudio([track.instrument])
+        .then(function () {
+            updateTrackMix(track);
+        })
+        .catch(function (error) {
+            console.error("Could not load instrument:", error);
+
+            setStatus(`Could not load instrument: ${error.message}`);
+        });
 });
 
 muteCheckbox.addEventListener("change", function () {
     selectedTrack.muted = muteCheckbox.checked;
-    updateTrackGain(selectedTrack);
+    updateTrackMix(selectedTrack);
 });
 
 volumeSlider.addEventListener("input", function () {
     selectedTrack.volume = Number(volumeSlider.value);
-    updateTrackGain(selectedTrack);
+    updateTrackMix(selectedTrack);
+});
+
+panSlider.addEventListener("input", function () {
+    setTrackPan(selectedTrack, panSlider.value);
+    showTrackPan(selectedTrack);
+    updateTrackMix(selectedTrack);
+});
+
+panSlider.addEventListener("change", function () {
+    setStatus(
+        `${selectedTrack.name} pan set to ${formatTrackPan(selectedTrack.pan)}.`
+    );
 });
 
 
@@ -467,9 +505,9 @@ openButton.addEventListener("click", async function () {
         // Throws if the saved data is missing or broken before screen changes
         loadSaveData(saved.data);
 
-        // Volume nodes are cached per track id, so push the loaded
-        // volume and mute settings into them, this ensures the volume doesn't mismatch
-        project.tracks.forEach(updateTrackGain);
+        // Mixer nodes are cached per track id, so push the loaded volume,
+        // mute and pan settings into them.
+        project.tracks.forEach(updateTrackMix);
 
         // resizes the grid first, then draw the saved track's notes
         editor.syncLength();

@@ -2,6 +2,7 @@
 // The editor, transport and audio engine all read from here.
 
 import { DEFAULT_INSTRUMENT_ID, INSTRUMENTS } from "./Instruments.js";
+import { normalizeTrackPan } from "./Mixer.js";
 
 export const STEPS_PER_BEAT = 4;
 export const BEATS_PER_BAR = 4;
@@ -11,7 +12,7 @@ export const MIN_NOTE_STEPS = 1;
 export const MAX_NOTE_STEPS = 16;
 
 export const MIN_BARS = 1;
-export const MAX_BARS = 8;
+export const MAX_BARS = 32;
 
 export const MIN_BPM = 40;
 export const MAX_BPM = 240;
@@ -52,6 +53,7 @@ export function addTrack(instrument) {
         name: `Track ${id}`,
         instrument,       // a key of INSTRUMENTS
         volume: 0.8,      // 0 to 1
+        pan: 0,            // -50 (left) to 50 (right), 0 is center
         muted: false,
 
         // One Map per step: MIDI note number -> duration in grid steps.
@@ -73,6 +75,13 @@ export function clearTrack(track) {
     for (const notes of track.steps) {
         notes.clear();
     }
+}
+
+export function setTrackPan(track, pan) {
+    if (!track) return 0;
+
+    track.pan = normalizeTrackPan(pan);
+    return track.pan;
 }
 
 function isMidiNote(midi) {
@@ -153,7 +162,12 @@ export function getBars() {
 // and notes past the new end are deleted.
 export function setBars(bars) {
 
-    const totalSteps = bars * STEPS_PER_BAR;
+    const requested = Math.round(Number(bars));
+
+    if (!Number.isFinite(requested)) return getBars();
+
+    const safeBars = Math.max(MIN_BARS, Math.min(MAX_BARS, requested));
+    const totalSteps = safeBars * STEPS_PER_BAR;
 
     for (const track of project.tracks) {
 
@@ -176,6 +190,7 @@ export function setBars(bars) {
     }
 
     project.totalSteps = totalSteps;
+    return safeBars;
 }
 
 export function lastBarHasNotes() {
@@ -203,6 +218,7 @@ export function getSaveData() {
                 name: track.name,
                 instrument: track.instrument,
                 volume: track.volume,
+                pan: normalizeTrackPan(track.pan),
                 muted: track.muted,
                 steps: track.steps.map(function (notes) {
                     return [...notes.entries()];
@@ -251,6 +267,8 @@ export function loadSaveData(saved) {
                 : DEFAULT_INSTRUMENT_ID,
 
             volume: track.volume,
+            // Projects saved before track panning have no pan property.
+            pan: normalizeTrackPan(track.pan),
             muted: track.muted,
             steps: track.steps.map(function (notes, step) {
                 const result = new Map();

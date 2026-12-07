@@ -40,6 +40,8 @@
     --status-color: #d26767;
     --duration-bar: #c8102e;
     --duration-handle: #8d0b22;
+    --mixer-blue: #0d6efd;
+    --mixer-track: #c5c5ca;
 
     --key-width: 80px;
     --cell-width: 44px;
@@ -88,6 +90,8 @@
     --status-color: #d46d6d;
     --duration-bar: #d92745;
     --duration-handle: #f0526c;
+    --mixer-blue: #4d8dff;
+    --mixer-track: #50565a;
 }
 
 * {
@@ -542,6 +546,76 @@ button:focus-visible {
     display: flex;
     align-items: center;
     gap: 6px;
+}
+
+.track-controls input[type="range"] {
+    width: 140px;
+    accent-color: var(--mixer-blue);
+}
+
+.pan-control {
+    white-space: nowrap;
+}
+
+#panSlider {
+    --pan-fill-start: 50%;
+    --pan-fill-end: 50%;
+    height: 20px;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+#panSlider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(
+        to right,
+        var(--mixer-track) 0 var(--pan-fill-start),
+        var(--mixer-blue) var(--pan-fill-start) var(--pan-fill-end),
+        var(--mixer-track) var(--pan-fill-end) 100%
+    );
+}
+
+#panSlider::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    margin-top: -5px;
+    border: 2px solid var(--control-background);
+    border-radius: 50%;
+    appearance: none;
+    background: var(--mixer-blue);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+
+#panSlider::-moz-range-track {
+    height: 6px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(
+        to right,
+        var(--mixer-track) 0 var(--pan-fill-start),
+        var(--mixer-blue) var(--pan-fill-start) var(--pan-fill-end),
+        var(--mixer-track) var(--pan-fill-end) 100%
+    );
+}
+
+#panSlider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--control-background);
+    border-radius: 50%;
+    background: var(--mixer-blue);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+
+#panValue {
+    min-width: 28px;
+    color: var(--control-text);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-align: center;
 }
 
 #addTrackButton,

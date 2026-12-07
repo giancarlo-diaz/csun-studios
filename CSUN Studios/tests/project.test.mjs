@@ -7,6 +7,7 @@ import {
     getNoteDuration,
     setNoteDuration,
     setBars,
+    setTrackPan,
     lastBarHasNotes,
     getSaveData,
     loadSaveData,
@@ -120,4 +121,35 @@ test("the remove-bar warning includes a sustain crossing into that bar", () => {
     setNoteDuration(track, 12, 60, 8);
 
     assert.equal(lastBarHasNotes(), true);
+});
+
+test("projects can grow to 32 bars but no farther", () => {
+    reset();
+
+    assert.equal(setBars(32), 32);
+    assert.equal(project.totalSteps, 32 * 16);
+    assert.equal(setBars(40), 32);
+    assert.equal(project.totalSteps, 32 * 16);
+});
+
+test("older projects without pan load centered", () => {
+    const saved = emptySave();
+
+    loadSaveData(saved);
+
+    assert.equal(project.tracks[0].pan, 0);
+});
+
+test("track pan is clamped and survives save and load", () => {
+    const track = reset();
+
+    assert.equal(setTrackPan(track, -80), -50);
+    assert.equal(setTrackPan(track, 24), 24);
+
+    const saved = JSON.parse(JSON.stringify(getSaveData()));
+    loadSaveData(saved);
+
+    assert.equal(saved.tracks[0].pan, 24);
+    assert.equal(project.tracks[0].pan, 24);
+    assert.equal(setTrackPan(project.tracks[0], 90), 50);
 });
