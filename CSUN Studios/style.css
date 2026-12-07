@@ -38,6 +38,8 @@
     --key-divider: #9c9ca1;
     --playhead-color: #5dbbf5;
     --status-color: #d26767;
+    --duration-bar: #c8102e;
+    --duration-handle: #8d0b22;
 
     --key-width: 80px;
     --cell-width: 44px;
@@ -84,6 +86,8 @@
     --key-divider: #4b5255;
     --playhead-color: #095d91;
     --status-color: #d46d6d;
+    --duration-bar: #d92745;
+    --duration-handle: #f0526c;
 }
 
 * {
@@ -339,6 +343,7 @@ button:focus-visible {
 
 .cell {
     position: relative;
+    overflow: visible;
     min-width: 0;
     height: var(--cell-height);
     margin: 0;
@@ -394,7 +399,44 @@ button:focus-visible {
 
 .cell.active,
 .note-row.sharp-row .cell.active {
+    z-index: 2;
     background: var(--csun-red);
+}
+
+.duration-bar {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 5px;
+    width: calc(var(--duration-steps) * var(--cell-width) - 11px);
+    height: 8px;
+    border-radius: 999px;
+    background: var(--duration-bar);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 18%);
+    content: "";
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.duration-handle {
+    position: absolute;
+    z-index: 5;
+    top: 50%;
+    left: calc(var(--duration-steps) * var(--cell-width) - 10px);
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-left: 10px solid var(--duration-handle);
+    cursor: ew-resize;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 35%));
+    touch-action: none;
+    transform: translateY(-50%);
+    user-select: none;
+}
+
+.cell.resizing-duration .duration-handle {
+    filter: brightness(1.25) drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
 }
 
 .cell.active:hover::after,

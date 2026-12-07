@@ -7,6 +7,9 @@ export const STEPS_PER_BEAT = 4;
 export const BEATS_PER_BAR = 4;
 export const STEPS_PER_BAR = STEPS_PER_BEAT * BEATS_PER_BAR;
 
+export const MIN_NOTE_STEPS = 1;
+export const MAX_NOTE_STEPS = 16;
+
 export const MIN_BARS = 1;
 export const MAX_BARS = 8;
 
@@ -51,8 +54,8 @@ export function addTrack(instrument) {
         volume: 0.8,      // 0 to 1
         muted: false,
 
-        // One Set of MIDI note numbers per step.
-        steps: Array.from({ length: project.totalSteps }, () => new Set())
+        // One Map per step: MIDI note number -> duration in grid steps.
+        steps: Array.from({ length: project.totalSteps }, () => new Map())
     };
 
     project.tracks.push(track);
@@ -72,6 +75,76 @@ export function clearTrack(track) {
     }
 }
 
+function isMidiNote(midi) {
+    return Number.isInteger(midi) && midi >= 0 && midi <= 127;
+}
+
+function getNextNoteStep(track, step, midi) {
+    for (let next = step + 1; next < project.totalSteps; next++) {
+        if (track.steps[next].has(midi)) return next;
+    }
+
+    return project.totalSteps;
+}
+
+function getMaximumDuration(track, step, midi) {
+    return Math.max(
+        MIN_NOTE_STEPS,
+        Math.min(
+            MAX_NOTE_STEPS,
+            project.totalSteps - step,
+            getNextNoteStep(track, step, midi) - step
+        )
+    );
+}
+
+// Add a one-step note. If it lands inside an earlier sustain of the same
+// pitch, shorten that sustain so their note-off events cannot conflict.
+export function addNote(track, step, midi) {
+    if (!track || !track.steps[step] || !isMidiNote(midi)) return false;
+
+    for (let previous = step - 1; previous >= 0; previous--) {
+        const duration = track.steps[previous].get(midi);
+
+        if (duration !== undefined) {
+            if (previous + duration > step) {
+                track.steps[previous].set(midi, step - previous);
+            }
+
+            break;
+        }
+    }
+
+    track.steps[step].set(midi, MIN_NOTE_STEPS);
+    return true;
+}
+
+export function removeNote(track, step, midi) {
+    return Boolean(track && track.steps[step]) && track.steps[step].delete(midi);
+}
+
+export function getNoteDuration(track, step, midi) {
+    return track && track.steps[step]
+        ? track.steps[step].get(midi)
+        : undefined;
+}
+
+export function setNoteDuration(track, step, midi, duration) {
+    if (!track || !track.steps[step] || !track.steps[step].has(midi)) {
+        return undefined;
+    }
+
+    const requested = Math.round(Number(duration));
+    const safeDuration = Number.isFinite(requested)
+        ? requested
+        : MIN_NOTE_STEPS;
+    const maximum = getMaximumDuration(track, step, midi);
+    const result = Math.max(MIN_NOTE_STEPS, Math.min(maximum, safeDuration));
+
+    track.steps[step].set(midi, result);
+    return result;
+}
+
 export function getBars() {
     return project.totalSteps / STEPS_PER_BAR;
 }
@@ -85,10 +158,21 @@ export function setBars(bars) {
     for (const track of project.tracks) {
 
         while (track.steps.length < totalSteps) {
-            track.steps.push(new Set());
+            track.steps.push(new Map());
         }
 
         track.steps.length = totalSteps;
+
+        // Notes that began before a removed bar must end at the new project
+        // boundary. Growing the project leaves existing durations unchanged.
+        track.steps.forEach(function (notes, step) {
+            for (const [midi, duration] of notes) {
+                notes.set(
+                    midi,
+                    Math.min(duration, MAX_NOTE_STEPS, totalSteps - step)
+                );
+            }
+        });
     }
 
     project.totalSteps = totalSteps;
@@ -99,14 +183,16 @@ export function lastBarHasNotes() {
     const firstStep = project.totalSteps - STEPS_PER_BAR;
 
     return project.tracks.some(function (track) {
-        return track.steps.slice(firstStep).some(function (notes) {
-            return notes.size > 0;
+        return track.steps.some(function (notes, step) {
+            return [...notes.values()].some(function (duration) {
+                return step >= firstStep || step + duration > firstStep;
+            });
         });
     });
 }
 
 // Saving: turns the project into plain JSON for the database.
-// JSON has no Set, so each step's notes become an array.
+// JSON has no Map, so each note becomes [MIDI number, duration in steps].
 export function getSaveData() {
     return {
         bpm: project.bpm,
@@ -119,7 +205,7 @@ export function getSaveData() {
                 volume: track.volume,
                 muted: track.muted,
                 steps: track.steps.map(function (notes) {
-                    return [...notes];
+                    return [...notes.entries()];
                 })
             };
         })
@@ -142,7 +228,8 @@ export function loadSaveData(saved) {
         saved.tracks.length > 0 &&
         saved.tracks.every(function (track) {
             return Array.isArray(track.steps) &&
-                track.steps.length === saved.totalSteps;
+                track.steps.length === saved.totalSteps &&
+                track.steps.every(Array.isArray);
         });
 
     if (!validLength || !validTracks) {
@@ -165,11 +252,54 @@ export function loadSaveData(saved) {
 
             volume: track.volume,
             muted: track.muted,
-            steps: track.steps.map(function (notes) {
-                return new Set(notes);
+            steps: track.steps.map(function (notes, step) {
+                const result = new Map();
+
+                if (!Array.isArray(notes)) return result;
+
+                for (const savedNote of notes) {
+                    // Compatibility with projects saved before note durations:
+                    // those steps contain plain MIDI numbers instead of pairs.
+                    const midi = Array.isArray(savedNote)
+                        ? savedNote[0]
+                        : savedNote;
+                    const duration = Array.isArray(savedNote)
+                        ? savedNote[1]
+                        : MIN_NOTE_STEPS;
+
+                    if (!isMidiNote(midi)) continue;
+
+                    const safeDuration = Number.isFinite(Number(duration))
+                        ? Math.round(Number(duration))
+                        : MIN_NOTE_STEPS;
+
+                    result.set(
+                        midi,
+                        Math.max(
+                            MIN_NOTE_STEPS,
+                            Math.min(
+                                MAX_NOTE_STEPS,
+                                saved.totalSteps - step,
+                                safeDuration
+                            )
+                        )
+                    );
+                }
+
+                return result;
             })
         };
     });
+
+    // A hand-edited or older save may contain overlapping notes of the same
+    // pitch. Normalize them so an earlier note-off cannot stop a later note.
+    for (const track of project.tracks) {
+        track.steps.forEach(function (notes, step) {
+            for (const [midi, duration] of notes) {
+                setNoteDuration(track, step, midi, duration);
+            }
+        });
+    }
 
     // New tracks must not reuse an id that was just loaded.
     nextTrackId = Math.max(...project.tracks.map(function (track) {
