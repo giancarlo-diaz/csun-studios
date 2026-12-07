@@ -7,6 +7,9 @@ import { SF2Synth } from "./SF2Synth.js";
 import { playSynthNote, stopSynthVoices } from "./Synth.js";
 
 const MASTER_VOLUME = 0.8;
+const DEFAULT_SF2_VELOCITY = 80;
+const MIDI_BANK_MSB_CONTROLLER = 0;
+const MIDI_BANK_LSB_CONTROLLER = 32;
 const MIDI_VOLUME_CONTROLLER = 7;
 // MIDI channel 10 (zero-based channel 9) is conventionally percussion, so
 // melodic tracks use the other 15 channels.
@@ -217,8 +220,23 @@ export function playNote(track, midi, time, duration) {
 
     scheduleSf2Event(function () {
         applyTrackMix(track, synth);
+        synth.setDrums(channel, instrument.percussion === true);
+        synth.controllerChange(
+            channel,
+            MIDI_BANK_MSB_CONTROLLER,
+            instrument.bankMSB ?? 0
+        );
+        synth.controllerChange(
+            channel,
+            MIDI_BANK_LSB_CONTROLLER,
+            instrument.bankLSB ?? 0
+        );
         synth.programChange(channel, instrument.preset ?? 0);
-        synth.noteOn(channel, midi, 100);
+        synth.noteOn(
+            channel,
+            midi,
+            instrument.velocity ?? DEFAULT_SF2_VELOCITY
+        );
     }, delayMs);
 
     scheduleSf2Event(function () {

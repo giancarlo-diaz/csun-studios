@@ -1,0 +1,81 @@
+CSUN Studios — SoundFont Credits and Notices
+============================================
+
+This project distributes selected presets extracted from the following
+SoundFont banks. Preset extraction preserves the samples, mappings, velocity
+layers, envelopes, and other synthesis parameters required by each selection.
+
+
+Alex GM
+-------
+Source bank: "Alex's gm sf" / alex_gm.sf2
+Engineer: Alex Beneventi
+Source-bank copyright field: "Free to use"
+Source-bank comment: "I tried to include a lot of realistic instruments. This
+soundfont will give you the sensation of a live performance."
+
+Distributed selections:
+Grand Piano, Marimba, Accordion, Jazz Guitar, Distortion Guitar, Acoustic Bass,
+Strings, Synth Voice, Alto Sax, and Tenor Sax.
+
+Credit: Alex GM SoundFont by Alex Beneventi.
+
+
+FluidR3 GM
+----------
+Source bank: Fluid R3 GM / FluidR3_GM.sf2
+Created by Frank Wen.
+Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>
+The source bank credits Toby Smithe for its 2008 packaging.
+
+Distributed selections:
+Rhodes EP, Legend EP 2, Harp, Oboe, Flute, and the Standard percussion kit.
+
+FluidR3 is distributed under the MIT License:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+SGM v2.01 — Nice Pianos/Guitars/Bass v1.2
+-----------------------------------------
+Source bank: SGM-v2.01-NicePianosGuitarsBass-V1.2.sf2
+Original SGM project reference embedded in the bank:
+http://www.geocities.jp/shansoundfont/
+Variant/compilation engineer identified in the bank: J.N.
+
+Distributed selections:
+Organ 1, Nylon Guitar, Violin, Choir Aahs, Clarinet, and Sitar.
+
+The source bank specifically credits the acoustic-guitar material to Keith
+Smith (www.keithsmith.ca) and modifications to J.N.
+(https://sites.google.com/site/soundfonts4u/).
+
+Credit: SGM v2.01 SoundFont and the Nice Pianos/Guitars/Bass variant by their
+respective contributors, including Shan, Keith Smith, and J.N.
+
+The source bank does not contain one explicit, bank-wide license statement.
+These acknowledgements are retained with the derived files. The project team
+should preserve this notice and confirm the applicable redistribution terms
+before a public production release.
+
+
+Tooling
+-------
+Selected presets were packaged with SpessaSynth Core, licensed under the
+Apache License 2.0. The web synthesizer uses spessasynth_lib.
