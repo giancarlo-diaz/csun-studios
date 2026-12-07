@@ -102,6 +102,13 @@ const editor = initPianoRoll({
         }
 
         setStatus(`${note} ${isActive ? "selected" : "deselected"} at step ${step + 1}.`);
+    },
+
+    onDurationChange(track, { note, step, duration }) {
+        setStatus(
+            `${note} at step ${step + 1} now lasts ${duration} ` +
+            `${duration === 1 ? "cell" : "cells"}.`
+        );
     }
 });
 
@@ -192,7 +199,10 @@ function changeBars(change) {
     if (bars < MIN_BARS || bars > MAX_BARS) return;
 
     if (change < 0 && lastBarHasNotes() &&
-        !window.confirm("Remove the last bar? Its notes will be deleted.")) {
+        !window.confirm(
+            "Remove the last bar? Notes and sustains in it will be " +
+            "shortened or deleted."
+        )) {
         return;
     }
 

@@ -2,7 +2,15 @@
 // Call showTrack(track) to point it at a different track, and
 // syncLength() after the project's length (project.totalSteps) changes.
 
-import { project, STEPS_PER_BEAT, STEPS_PER_BAR } from "./Project.js";
+import {
+    project,
+    STEPS_PER_BEAT,
+    STEPS_PER_BAR,
+    addNote,
+    removeNote,
+    getNoteDuration,
+    setNoteDuration
+} from "./Project.js";
 
 // Full 88-key piano range. SoundFonts use MIDI note numbers and can support
 // the complete 0-127 MIDI range, but A0-C8 is the most useful musical default.
@@ -24,7 +32,13 @@ function getGridLineClass(step) {
     return "subdivision";
 }
 
-export function initPianoRoll({ grid, scrollViewport, panel, onNoteToggle }) {
+export function initPianoRoll({
+    grid,
+    scrollViewport,
+    panel,
+    onNoteToggle,
+    onDurationChange = function () {}
+}) {
 
     // cellsByStep[step][0] is the top row (highest note).
     const cellsByStep = [];
@@ -34,6 +48,7 @@ export function initPianoRoll({ grid, scrollViewport, panel, onNoteToggle }) {
 
     let currentTrack = null;
     let playheadStep = -1;
+    let durationDrag = null;
 
 
     // ---------- build the grid ----------
@@ -134,16 +149,84 @@ export function initPianoRoll({ grid, scrollViewport, panel, onNoteToggle }) {
         grid.style.setProperty("--steps", target);
 
         updateScrollFades();
+
+        if (currentTrack) showTrack(currentTrack);
     }
 
     buildRows();
     syncLength();
 
 
+    // ---------- drawing notes and duration handles ----------
+
+    function setDurationAppearance(cell, duration) {
+        const step = Number(cell.dataset.step);
+        const handle = cell.querySelector(".duration-handle");
+
+        cell.style.setProperty("--duration-steps", duration);
+        cell.setAttribute(
+            "aria-label",
+            `${cell.dataset.note}, step ${step + 1}, duration ${duration} ` +
+            `${duration === 1 ? "cell" : "cells"}`
+        );
+
+        if (handle) {
+            handle.title = `Drag to change duration (${duration} ` +
+                `${duration === 1 ? "cell" : "cells"})`;
+        }
+    }
+
+    function renderCell(cell) {
+        const step = Number(cell.dataset.step);
+        const midi = Number(cell.dataset.midi);
+        const duration = currentTrack
+            ? getNoteDuration(currentTrack, step, midi)
+            : undefined;
+        const isActive = duration !== undefined;
+
+        cell.classList.toggle("active", isActive);
+        cell.setAttribute("aria-pressed", String(isActive));
+        cell.replaceChildren();
+
+        if (!isActive) {
+            cell.style.removeProperty("--duration-steps");
+            cell.setAttribute(
+                "aria-label",
+                `${cell.dataset.note}, step ${step + 1}`
+            );
+            return;
+        }
+
+        const bar = document.createElement("span");
+        bar.className = "duration-bar";
+        bar.setAttribute("aria-hidden", "true");
+
+        const handle = document.createElement("span");
+        handle.className = "duration-handle";
+        handle.setAttribute("aria-hidden", "true");
+
+        cell.append(bar, handle);
+        setDurationAppearance(cell, duration);
+    }
+
+    function renderMidiRow(midi) {
+        const rowIndex = HIGHEST_MIDI_NOTE - midi;
+
+        for (const cells of cellsByStep) {
+            const cell = cells[rowIndex];
+            if (cell) renderCell(cell);
+        }
+    }
+
+
     // ---------- clicking cells ----------
 
     // One listener for the whole grid (event delegation).
     grid.addEventListener("click", function (event) {
+
+        // Releasing a duration handle also produces a click. It should not
+        // remove the note whose duration was just changed.
+        if (event.target.closest(".duration-handle")) return;
 
         const cell = event.target.closest(".cell");
 
@@ -152,16 +235,17 @@ export function initPianoRoll({ grid, scrollViewport, panel, onNoteToggle }) {
         const step = Number(cell.dataset.step);
         const midi = Number(cell.dataset.midi);
 
-        const isActive = cell.classList.toggle("active");
-        cell.setAttribute("aria-pressed", String(isActive));
-
-        const notes = currentTrack.steps[step];
+        const wasActive = getNoteDuration(currentTrack, step, midi) !== undefined;
+        const isActive = !wasActive;
 
         if (isActive) {
-            notes.add(midi);
+            addNote(currentTrack, step, midi);
         } else {
-            notes.delete(midi);
+            removeNote(currentTrack, step, midi);
         }
+
+        // Adding a note can shorten an earlier sustain at the same pitch.
+        renderMidiRow(midi);
 
         onNoteToggle(currentTrack, {
             midi,
@@ -172,6 +256,89 @@ export function initPianoRoll({ grid, scrollViewport, panel, onNoteToggle }) {
     });
 
 
+    // ---------- dragging duration handles ----------
+
+    grid.addEventListener("pointerdown", function (event) {
+        const handle = event.target.closest(".duration-handle");
+        const cell = handle && handle.closest(".cell");
+
+        if (!handle || !cell || !currentTrack) return;
+
+        const step = Number(cell.dataset.step);
+        const midi = Number(cell.dataset.midi);
+        const duration = getNoteDuration(currentTrack, step, midi);
+
+        if (duration === undefined) return;
+
+        durationDrag = {
+            pointerId: event.pointerId,
+            handle,
+            cell,
+            track: currentTrack,
+            step,
+            midi,
+            initialDuration: duration,
+            duration
+        };
+
+        cell.classList.add("resizing-duration");
+        handle.setPointerCapture(event.pointerId);
+        event.preventDefault();
+        event.stopPropagation();
+    });
+
+    grid.addEventListener("pointermove", function (event) {
+        if (!durationDrag || event.pointerId !== durationDrag.pointerId) return;
+
+        const rectangle = durationDrag.cell.getBoundingClientRect();
+        const requested = Math.round(
+            (event.clientX - rectangle.left) / rectangle.width
+        );
+        const duration = setNoteDuration(
+            durationDrag.track,
+            durationDrag.step,
+            durationDrag.midi,
+            requested
+        );
+
+        if (duration !== durationDrag.duration) {
+            durationDrag.duration = duration;
+            setDurationAppearance(durationDrag.cell, duration);
+        }
+
+        event.preventDefault();
+    });
+
+    function finishDurationDrag(event) {
+        if (!durationDrag || event.pointerId !== durationDrag.pointerId) return;
+
+        const finished = durationDrag;
+
+        finished.cell.classList.remove("resizing-duration");
+
+        if (finished.handle.hasPointerCapture(event.pointerId)) {
+            finished.handle.releasePointerCapture(event.pointerId);
+        }
+
+        durationDrag = null;
+
+        if (finished.duration !== finished.initialDuration) {
+            onDurationChange(finished.track, {
+                midi: finished.midi,
+                note: finished.cell.dataset.note,
+                step: finished.step,
+                duration: finished.duration
+            });
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
+    grid.addEventListener("pointerup", finishDurationDrag);
+    grid.addEventListener("pointercancel", finishDurationDrag);
+
+
     // ---------- show a track's notes ----------
 
     function showTrack(track) {
@@ -179,20 +346,21 @@ export function initPianoRoll({ grid, scrollViewport, panel, onNoteToggle }) {
         for (const cell of grid.querySelectorAll(".cell.active")) {
             cell.classList.remove("active");
             cell.setAttribute("aria-pressed", "false");
+            cell.style.removeProperty("--duration-steps");
+            cell.replaceChildren();
         }
 
         currentTrack = track;
 
         track.steps.forEach(function (notes, step) {
 
-            for (const midi of notes) {
+            for (const midi of notes.keys()) {
 
                 const cell = cellsByStep[step][HIGHEST_MIDI_NOTE - midi];
 
                 // Notes outside the visible range have no cell.
                 if (cell) {
-                    cell.classList.add("active");
-                    cell.setAttribute("aria-pressed", "true");
+                    renderCell(cell);
                 }
             }
         });

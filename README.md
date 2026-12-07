@@ -2,6 +2,10 @@
 
 CSUN Studios is a collaborative web based digital audio workstation based out of Northridge that allows CSUN students to create, edit, and download created tracks..
 
+Notes start at one grid cell. Drag the triangle on the right side of a note
+to sustain it for up to 16 cells. Durations snap to whole cells and stop at
+the end of the project or before the next note of the same pitch.
+
 ## Run locally
 
 1. Install a supported Node.js LTS release.
