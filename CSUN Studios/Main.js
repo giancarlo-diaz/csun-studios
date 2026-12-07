@@ -17,7 +17,11 @@ import {
     MIN_BPM,
     MAX_BPM
 } from "./Project.js";
-import { DEFAULT_INSTRUMENT_ID, INSTRUMENTS } from "./Instruments.js";
+import {
+    DEFAULT_INSTRUMENT_ID,
+    INSTRUMENT_ORDER,
+    INSTRUMENTS
+} from "./Instruments.js";
 import {
     prepareAudio,
     playNote,
@@ -108,7 +112,8 @@ setPlayheadListener(editor.setPlayhead);
 
 let selectedTrack = null;
 
-for (const [id, instrument] of Object.entries(INSTRUMENTS)) {
+for (const id of INSTRUMENT_ORDER) {
+    const instrument = INSTRUMENTS[id];
     instrumentSelect.add(new Option(instrument.name, id));
 }
 

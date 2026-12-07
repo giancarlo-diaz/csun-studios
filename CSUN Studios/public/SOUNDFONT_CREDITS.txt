@@ -15,8 +15,9 @@ Source-bank comment: "I tried to include a lot of realistic instruments. This
 soundfont will give you the sensation of a live performance."
 
 Distributed selections:
-Grand Piano, Marimba, Accordion, Jazz Guitar, Distortion Guitar, Acoustic Bass,
-Strings, Synth Voice, Alto Sax, and Tenor Sax.
+Grand Piano, Vibraphone, Marimba, Xylophone, Accordion, Jazz Guitar,
+Distortion Guitar, Acoustic Bass, Strings, Synth Voice, Trumpet, French Horn,
+Alto Sax, and Tenor Sax.
 
 Credit: Alex GM SoundFont by Alex Beneventi.
 
@@ -29,7 +30,8 @@ Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>
 The source bank credits Toby Smithe for its 2008 packaging.
 
 Distributed selections:
-Rhodes EP, Legend EP 2, Harp, Oboe, Flute, and the Standard percussion kit.
+Rhodes EP, Legend EP 2, Harp, Trombone, Oboe, Flute, Banjo, Steel Drums, and
+the Standard percussion kit.
 
 FluidR3 is distributed under the MIT License:
 
