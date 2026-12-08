@@ -54,8 +54,13 @@ function scheduler() {
 
             if (track.muted) continue;
 
-            for (const midi of track.steps[currentStep]) {
-                playNote(track, midi, nextStepTime, stepDuration);
+            for (const [midi, durationSteps] of track.steps[currentStep]) {
+                playNote(
+                    track,
+                    midi,
+                    nextStepTime,
+                    durationSteps * stepDuration
+                );
             }
         }
 

@@ -2,6 +2,14 @@
 
 CSUN Studios is a collaborative web based digital audio workstation based out of Northridge that allows CSUN students to create, edit, and download created tracks..
 
+Notes start at one grid cell. Drag the triangle on the right side of a note
+to sustain it for up to 16 cells. Durations snap to whole cells and stop at
+the end of the project or before the next note of the same pitch.
+
+Projects can contain up to 32 bars. Each track also has independent volume,
+mute and stereo pan controls; pan settings are included in saved projects and
+audio exports.
+
 ## Run locally
 
 1. Install a supported Node.js LTS release.
@@ -17,6 +25,10 @@ Instruments are listed in `Instruments.js`. There are two kinds:
 
 - **SoundFont** (`type: "sf2"`): plays samples from an `.sf2` file in `public/SoundFontInstruments/`. The file is served by the site itself, so users do not need to install anything.
 - **Built-in synth** (`type: "synth"`): sounds generated in the browser by `Synth.js` (lead, bass, pluck, pad, organ, bell). No files to download.
+
+SoundFont acknowledgements and redistribution notes are included in
+`CSUN Studios/public/SOUNDFONT_CREDITS.txt` and are copied into production
+builds automatically.
 
 ## Export
 

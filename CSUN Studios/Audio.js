@@ -3,11 +3,16 @@
 // elsewhere.
 
 import { INSTRUMENTS } from "./Instruments.js";
+import { trackPanToMidi, trackPanToStereo } from "./Mixer.js";
 import { SF2Synth } from "./SF2Synth.js";
 import { playSynthNote, stopSynthVoices } from "./Synth.js";
 
 const MASTER_VOLUME = 0.8;
+const DEFAULT_SF2_VELOCITY = 80;
+const MIDI_BANK_MSB_CONTROLLER = 0;
+const MIDI_BANK_LSB_CONTROLLER = 32;
 const MIDI_VOLUME_CONTROLLER = 7;
+const MIDI_PAN_CONTROLLER = 10;
 // MIDI channel 10 (zero-based channel 9) is conventionally percussion, so
 // melodic tracks use the other 15 channels.
 const MELODIC_CHANNELS = [
@@ -23,8 +28,8 @@ const sf2Synths = new Map();
 const connectedSynths = new Set();
 const sf2Timers = new Set();
 
-// One volume control per track for the built-in synth voices (SoundFont
-// tracks use MIDI volume instead). Keyed by track id.
+// One volume-and-pan output per track for the built-in synth voices
+// (SoundFont tracks use MIDI controllers instead). Keyed by track id.
 const trackOutputs = new Map();
 
 function ensureContext() {
@@ -67,24 +72,45 @@ function applyTrackMix(track, synth) {
         MIDI_VOLUME_CONTROLLER,
         volume
     );
+
+    synth.controllerChange(
+        getTrackChannel(track),
+        MIDI_PAN_CONTROLLER,
+        trackPanToMidi(track.pan)
+    );
 }
 
 function isSynthInstrument(instrument) {
     return instrument.type === "synth";
 }
 
-// Synth tracks have no MIDI channel volume, so they get a gain node.
-// The squared curve matches how MIDI volume feels for SoundFont tracks.
+// Synth tracks have no MIDI channel mixer, so they get their own gain and
+// stereo-panner nodes. The squared gain curve matches MIDI volume more closely.
 function getTrackOutput(track) {
 
     let output = trackOutputs.get(track.id);
 
     if (!output) {
-        output = audioContext.createGain();
-        output.connect(masterGain);
+        const gain = audioContext.createGain();
+        const panner = typeof audioContext.createStereoPanner === "function"
+            ? audioContext.createStereoPanner()
+            : null;
+
+        if (panner) {
+            gain.connect(panner);
+            panner.connect(masterGain);
+        } else {
+            gain.connect(masterGain);
+        }
+
+        output = { gain, panner };
         trackOutputs.set(track.id, output);
 
-        output.gain.value = getSynthTrackLevel(track);
+        output.gain.gain.value = getSynthTrackLevel(track);
+
+        if (output.panner) {
+            output.panner.pan.value = trackPanToStereo(track.pan);
+        }
     }
 
     return output;
@@ -165,18 +191,28 @@ export async function prepareAudio(instrumentIds) {
     );
 }
 
-export function updateTrackGain(track) {
+export function updateTrackMix(track) {
     const instrument = INSTRUMENTS[track.instrument];
 
     if (!instrument) return;
 
     if (isSynthInstrument(instrument)) {
         if (audioContext) {
-            getTrackOutput(track).gain.setTargetAtTime(
+            const output = getTrackOutput(track);
+
+            output.gain.gain.setTargetAtTime(
                 getSynthTrackLevel(track),
                 audioContext.currentTime,
                 0.01
             );
+
+            if (output.panner) {
+                output.panner.pan.setTargetAtTime(
+                    trackPanToStereo(track.pan),
+                    audioContext.currentTime,
+                    0.01
+                );
+            }
         }
 
         return;
@@ -195,7 +231,7 @@ export function playNote(track, midi, time, duration) {
     if (instrument && isSynthInstrument(instrument)) {
         playSynthNote(
             audioContext,
-            getTrackOutput(track),
+            getTrackOutput(track).gain,
             instrument.voice,
             midi,
             time,
@@ -217,8 +253,23 @@ export function playNote(track, midi, time, duration) {
 
     scheduleSf2Event(function () {
         applyTrackMix(track, synth);
+        synth.setDrums(channel, instrument.percussion === true);
+        synth.controllerChange(
+            channel,
+            MIDI_BANK_MSB_CONTROLLER,
+            instrument.bankMSB ?? 0
+        );
+        synth.controllerChange(
+            channel,
+            MIDI_BANK_LSB_CONTROLLER,
+            instrument.bankLSB ?? 0
+        );
         synth.programChange(channel, instrument.preset ?? 0);
-        synth.noteOn(channel, midi, 100);
+        synth.noteOn(
+            channel,
+            midi,
+            instrument.velocity ?? DEFAULT_SF2_VELOCITY
+        );
     }, delayMs);
 
     scheduleSf2Event(function () {
