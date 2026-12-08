@@ -51,6 +51,10 @@ export class SF2Synth {
         this.synth.controllerChange(channel, controller, value);
     }
 
+    setDrums(channel, isDrum) {
+        this.synth.midiChannels[channel].setDrums(isDrum);
+    }
+
     noteOn(channel, midi, velocity) {
         this.synth.noteOn(channel, midi, velocity);
     }
